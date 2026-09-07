@@ -616,7 +616,7 @@ async function startEdit() {
     statusMessage.value = "正在提交任务...";
     const nodeInfoList = [
       {
-        nodeId: "37",
+        nodeId: "42",
         fieldName: "url",
         fieldValue: imageUrl.value,
       },

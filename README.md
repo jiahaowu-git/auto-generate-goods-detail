@@ -134,7 +134,7 @@ auto-generate-goods-detail/
 ## 首次使用配置
 
 1. 打开应用
-2. 进入 **设置** 页面，先选择**站点**（国内站 / 国际站，默认国际站 `runninghub.ai`），再填写：
+2. 进入 **设置** 页面，先选择**站点**（国内站 / 国际站，默认国内站 `runninghub.cn`），再填写：
    - **RunningHub API Key**（必填，存 localStorage）
    - **商品详情 Workflow ID**（默认 `2064943518187085825`）
    - **无文字商品详情 Workflow ID**（默认 `2065355371576913922`）
@@ -153,7 +153,7 @@ auto-generate-goods-detail/
 | `cn` | 国内站 | `https://www.runninghub.cn` |
 | `ai` | 国际站 | `https://www.runninghub.ai` |
 
-- 默认值：`ai`（国际站）
+- 默认值：`cn`（国内站）
 - 持久化：`localStorage["rh_id"]`
 - 兼容性：旧版本若曾存 `"AI"` / `"CN"`（大写），store 初始化时会自动归一化为小写
 - 所有 API 客户端通过 `useSettingsStore().getCurrentBaseUrl()` 派生当前 base_url

@@ -50,17 +50,17 @@ export const useSettingsStore = defineStore("settings", () => {
   // api_key 不再硬编码默认值，首次启动时为空，强制用户在设置页填写
   const apiKey = ref(safeGetItem("api_key", ""));
   // 站点选择（固定枚举：国内站 / 国际站）。rh_sites 不参与持久化（仅常量）；
-  // rh_id 持久化到 localStorage，默认 "ai"（国际站）。
+  // rh_id 持久化到 localStorage，默认 "cn"（国内站）。
   // 旧版本曾用大写 "AI"/"CN"，此处统一规范化为小写并立即写回。
   function normalizeRhId(raw) {
     const lower = (raw || "").toLowerCase();
-    return lower === "cn" || lower === "ai" ? lower : "ai";
+    return lower === "cn" || lower === "ai" ? lower : "cn";
   }
   const rhSites = [
     { id: "cn", title: "国内站", base_url: "https://www.runninghub.cn" },
     { id: "ai", title: "国际站", base_url: "https://www.runninghub.ai" },
   ];
-  const rhId = ref(normalizeRhId(safeGetItem("rh_id", "ai")));
+  const rhId = ref(normalizeRhId(safeGetItem("rh_id", "cn")));
   const goodsDetailWorkflowId = ref(
     safeGetItem("goods_detail_workflow_id", "2064943518187085825"),
   );

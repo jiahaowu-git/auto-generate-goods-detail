@@ -232,6 +232,7 @@ auto-generate-goods-detail/
 - 基础 UI 组件：所有页面统一使用 `src/components/ui/` 下的 `BaseButton` / `BaseInput` / `BaseRadio` / `BaseCard`。**禁止**在 view 中散写 `<button>` / `<input class="...">` / 自制 radio 等，已有的旧实现应渐进迁移
 - **设计系统**：颜色 / 圆角 / 阴影 / 动效统一走 `src/styles/common.css` 的 CSS 变量与语义化 class（`.page` / `.surface` / `.control` / `.btn` / `.badge` / `.notice` / `.dropzone` / `.stat` / `.meter` / `.empty` 等），视图层优先用语义 class，避免散写长串原子类
 - **视觉风格**：天空云山场景背景（`SceneBackground.vue`，纯 SVG、无滤镜）+ 毛玻璃卡片（`.surface`）+ 层叠玻璃面板（`App.vue` 的 `.glass-stack`）+ 右下角品牌水印。**场景背景禁止使用 SVG 滤镜（feGaussianBlur 等）**——全屏滤镜叠加 `backdrop-filter` 会导致渲染卡顿，云雾一律用径向渐变实现
+- **背景视差**：场景拆成天空/云/远山/中山/近山 5 个图层，`SceneBackground` 监听 `scroll`（`passive` + `requestAnimationFrame`）把饱和曲线 `1 - exp(-scrollY / 420)` 写入根元素的 `--parallax`（0~1，有上限，长页面滚到底山峦不会被推出视口），各图层用 `translate3d(0, calc(var(--parallax) * Npx), 0)` 做不同位移（越近位移越大），层叠玻璃面板同样跟随。开启系统「减少动态效果」时视差自动关闭
 - **图标**：统一使用 `<AppIcon name="xxx" :size="18" />`（内联 SVG，离线可用，见 `src/components/ui/AppIcon.vue`），**禁止**再引入 `@iconify/vue` 等联网图标库；品牌标识用 `<AppLogo />`
 - **圆形图标按钮**：删除图片 / 删除记录等场景统一用 `<BaseIconButton variant="danger|ghost|solid" size="sm|md" label="..." />`，**禁止**在 view 中散写圆形图标按钮
 - **图片兜底**：渲染外部图片（历史记录的上传图 / 结果图）时统一加 `@error="handleImageError"`（见 `src/components/ui/imgFallback.js`），避免链接失效出现破图图标

@@ -12,6 +12,8 @@ import AppNav from "../components/AppNav.vue";
 const settingsStore = useSettingsStore();
 const historyStore = useHistoryStore();
 const router = useRouter();
+const { showAlertModal, alertTitle, alertMessage, showAlert, closeAlert } =
+  useAlertModal();
 
 const formData = ref({
   prompt: "",

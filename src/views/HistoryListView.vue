@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted } from "vue";
+import { ref, computed, onMounted, watch } from "vue";
 import { useRouter } from "vue-router";
 import { useHistoryStore } from "../stores/settings";
 import ConfirmModal from "../components/ConfirmModal.vue";
@@ -189,6 +189,48 @@ const taskTypeDistribution = computed(() => {
     };
   }).filter((segment) => segment.count > 0);
 });
+
+/* ---------------- 分页（每页 9 条） ---------------- */
+
+const PAGE_SIZE = 9;
+const currentPage = ref(1);
+
+const totalPages = computed(() =>
+  Math.max(1, Math.ceil(historyStore.historyList.length / PAGE_SIZE)),
+);
+
+// 当前页展示的记录
+const pagedList = computed(() => {
+  const start = (currentPage.value - 1) * PAGE_SIZE;
+  return historyStore.historyList.slice(start, start + PAGE_SIZE);
+});
+
+// 页码窗口：最多 5 个，当前页尽量居中
+const pageNumbers = computed(() => {
+  const total = totalPages.value;
+  const maxVisible = 5;
+  if (total <= maxVisible) {
+    return Array.from({ length: total }, (_, i) => i + 1);
+  }
+  let start = Math.max(1, currentPage.value - Math.floor(maxVisible / 2));
+  if (start + maxVisible - 1 > total) start = total - maxVisible + 1;
+  return Array.from({ length: maxVisible }, (_, i) => start + i);
+});
+
+const showEdgeButtons = computed(() => totalPages.value > 5);
+
+function goToPage(page) {
+  const target = Math.min(Math.max(1, page), totalPages.value);
+  if (target === currentPage.value) return;
+  currentPage.value = target;
+  // 翻页后回到页面顶部，避免停留在列表下半部看不到新一页
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// 记录数变化（删除 / 清空）后修正越界页码
+watch(totalPages, (max) => {
+  if (currentPage.value > max) currentPage.value = max;
+});
 </script>
 
 <template>
@@ -302,7 +344,7 @@ const taskTypeDistribution = computed(() => {
         class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"
       >
         <article
-          v-for="item in historyStore.historyList"
+          v-for="item in pagedList"
           :key="item.id"
           @click="goToDetail(item.taskId)"
           class="surface history-card cursor-pointer p-5 flex flex-col gap-4"
@@ -417,6 +459,82 @@ const taskTypeDistribution = computed(() => {
           </div>
         </article>
       </div>
+
+      <!-- 分页导航：仅在记录数超过一页时显示 -->
+      <nav
+        v-if="historyStore.isReady && totalTaskCount > PAGE_SIZE"
+        class="pagination"
+        aria-label="分页导航"
+      >
+        <span class="pagination-info">
+          共 {{ totalTaskCount }} 条 · 第 {{ currentPage }} / {{ totalPages }} 页
+        </span>
+
+        <div class="pagination-controls">
+          <BaseButton
+            v-if="showEdgeButtons"
+            variant="secondary"
+            size="sm"
+            class="pagination-num"
+            :disabled="currentPage === 1"
+            aria-label="第一页"
+            @click="goToPage(1)"
+          >
+            <AppIcon name="arrow-left" :size="14" /><AppIcon
+              name="arrow-left"
+              :size="14"
+            />
+          </BaseButton>
+
+          <BaseButton
+            variant="secondary"
+            size="sm"
+            :disabled="currentPage === 1"
+            aria-label="上一页"
+            @click="goToPage(currentPage - 1)"
+          >
+            <AppIcon name="arrow-left" :size="14" />上一页
+          </BaseButton>
+
+          <BaseButton
+            v-for="page in pageNumbers"
+            :key="page"
+            :variant="page === currentPage ? 'primary' : 'secondary'"
+            size="sm"
+            class="pagination-num"
+            :aria-label="`第 ${page} 页`"
+            :aria-current="page === currentPage ? 'page' : undefined"
+            @click="goToPage(page)"
+          >
+            {{ page }}
+          </BaseButton>
+
+          <BaseButton
+            variant="secondary"
+            size="sm"
+            :disabled="currentPage === totalPages"
+            aria-label="下一页"
+            @click="goToPage(currentPage + 1)"
+          >
+            下一页<AppIcon name="arrow-right" :size="14" />
+          </BaseButton>
+
+          <BaseButton
+            v-if="showEdgeButtons"
+            variant="secondary"
+            size="sm"
+            class="pagination-num"
+            :disabled="currentPage === totalPages"
+            aria-label="最后一页"
+            @click="goToPage(totalPages)"
+          >
+            <AppIcon name="arrow-right" :size="14" /><AppIcon
+              name="arrow-right"
+              :size="14"
+            />
+          </BaseButton>
+        </div>
+      </nav>
     </main>
 
     <ConfirmModal
@@ -463,5 +581,59 @@ const taskTypeDistribution = computed(() => {
   transform: translateY(-3px);
   border-color: rgba(165, 180, 252, 0.9);
   box-shadow: var(--shadow-lg);
+}
+
+/* 分页导航 */
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 24px;
+  padding: 12px 16px;
+  border-radius: var(--r-lg);
+  background: linear-gradient(
+    180deg,
+    var(--glass-strong),
+    var(--glass)
+  );
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: var(--shadow-sm);
+}
+
+.pagination-info {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-500);
+}
+
+.pagination-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.pagination-num {
+  min-width: 38px;
+  padding: 0 10px;
+}
+
+@media (max-width: 640px) {
+  .pagination {
+    justify-content: center;
+  }
+
+  .pagination-info {
+    width: 100%;
+    text-align: center;
+  }
+
+  .pagination-controls {
+    justify-content: center;
+  }
 }
 </style>

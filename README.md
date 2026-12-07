@@ -234,6 +234,7 @@ auto-generate-goods-detail/
 - **视觉风格**：天空云山场景背景（`SceneBackground.vue`，纯 SVG、无滤镜）+ 毛玻璃卡片（`.surface`）+ 层叠玻璃面板（`App.vue` 的 `.glass-stack`）+ 右下角品牌水印。**场景背景禁止使用 SVG 滤镜（feGaussianBlur 等）**——全屏滤镜叠加 `backdrop-filter` 会导致渲染卡顿，云雾一律用径向渐变实现
 - **背景视差**：场景拆成天空/云/远山/中山/近山 5 个图层，`SceneBackground` 监听 `scroll`（`passive` + `requestAnimationFrame`）把饱和曲线 `1 - exp(-scrollY / 420)` 写入根元素的 `--parallax`（0~1，有上限，长页面滚到底山峦不会被推出视口），各图层用 `translate3d(0, calc(var(--parallax) * Npx), 0)` 做不同位移（越近位移越大），层叠玻璃面板同样跟随。开启系统「减少动态效果」时视差自动关闭
 - **图标**：统一使用 `<AppIcon name="xxx" :size="18" />`（内联 SVG，离线可用，见 `src/components/ui/AppIcon.vue`），**禁止**再引入 `@iconify/vue` 等联网图标库；品牌标识用 `<AppLogo />`
+- **历史列表分页**：每页固定 9 条（`HistoryListView.vue` 的 `PAGE_SIZE`），记录数超过一页时在列表下方显示分页导航（首页/上一页/页码窗口/下一页/末页，页码窗口最多 5 个并随当前页滑动）。翻页后自动回到页面顶部；删除或清空记录导致总页数减少时，`watch(totalPages)` 会把越界的当前页修正到最后一页。统计卡片与类型分布始终基于**全部**记录，不受分页影响
 - **圆形图标按钮**：删除图片 / 删除记录等场景统一用 `<BaseIconButton variant="danger|ghost|solid" size="sm|md" label="..." />`，**禁止**在 view 中散写圆形图标按钮
 - **图片兜底**：渲染外部图片（历史记录的上传图 / 结果图）时统一加 `@error="handleImageError"`（见 `src/components/ui/imgFallback.js`），避免链接失效出现破图图标
 - API 基址：所有 HTTP 请求必须通过 `useSettingsStore().getCurrentBaseUrl()` 获取当前 base_url，**禁止**在 service 文件中再定义 `const BASE_URL = ...` 常量。这样用户切换站点后所有调用立即跟随

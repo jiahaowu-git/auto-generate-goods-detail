@@ -74,6 +74,9 @@ function getTaskName(item) {
   if (item.taskType === "single-image-generate") {
     return truncateText(item.prompt, 20) || "未命名";
   }
+  if (item.taskType === "multi-image-edit") {
+    return truncateText(item.prompt, 20) || "未命名";
+  }
   return item.goods_name || "未命名";
 }
 
@@ -111,6 +114,7 @@ function getStatusColor(status) {
 function getTaskTypeText(taskType) {
   if (taskType === "image-edit") return "单图编辑";
   if (taskType === "single-image-generate") return "单图生成";
+  if (taskType === "multi-image-edit") return "多图编辑";
   if (taskType === "generate-without-text") return "生成详情页-无字";
   if (taskType === "generate") return "生成详情页";
   if (taskType === "background-removal") return "移除背景";
@@ -121,6 +125,7 @@ function getTaskTypeColor(taskType) {
   if (taskType === "image-edit") return "bg-purple-100 text-purple-800";
   if (taskType === "single-image-generate")
     return "bg-emerald-100 text-emerald-800";
+  if (taskType === "multi-image-edit") return "bg-teal-100 text-teal-800";
   if (taskType === "generate-without-text") return "bg-cyan-100 text-cyan-800";
   if (taskType === "background-removal") return "bg-pink-100 text-pink-800";
   return "bg-indigo-100 text-indigo-800";
@@ -213,7 +218,12 @@ function getTaskTypeColor(taskType) {
                 </div>
               </div>
             </template>
-            <template v-else-if="item.taskType === 'single-image-generate'">
+            <template
+              v-else-if="
+                item.taskType === 'single-image-generate' ||
+                item.taskType === 'multi-image-edit'
+              "
+            >
               <h3
                 class="text-lg font-bold text-gray-800 mb-2 truncate"
                 :title="item.prompt"

@@ -105,6 +105,7 @@ auto-generate-goods-detail/
 │   │   ├── GenerateView.vue            # 详情页生成
 │   │   ├── GenerateWithoutTextView.vue # 无文字详情页生成
 │   │   ├── SingleImageGenerateView.vue # 单图生成
+│   │   ├── MultiImageEditView.vue      # 多图编辑
 │   │   ├── EditImageView.vue           # 单图编辑（含遮罩）
 │   │   ├── BackgroundRemoval.vue       # 移除背景
 │   │   ├── HistoryListView.vue         # 历史列表
@@ -125,6 +126,7 @@ auto-generate-goods-detail/
 | `/` | GenerateView | 详情页生成页 |
 | `/generate-without-text` | GenerateWithoutTextView | 无文字详情页生成页 |
 | `/single-image-generate` | SingleImageGenerateView | 单图生成 |
+| `/multi-image-edit` | MultiImageEditView | 多图编辑 |
 | `/edit-image` | EditImageView | 单图编辑（含遮罩） |
 | `/background-removal` | BackgroundRemoval | 移除背景 |
 | `/history` | HistoryListView | 历史记录列表 |
@@ -140,6 +142,7 @@ auto-generate-goods-detail/
    - **无文字商品详情 Workflow ID**（默认 `2065355371576913922`）
    - **单图编辑 Workflow ID**（默认 `2064943629881405441`）
    - **单图生成 Workflow ID**（默认 `2064943676937297921`）
+   - **多图编辑 Workflow ID**（默认 `2129805180794400769`）
    - **移除背景 Workflow ID**（默认 `2080116051123204098`）
 3. 点击 **保存配置**（写入 localStorage）
 4. 返回首页即可开始生成
@@ -167,6 +170,7 @@ auto-generate-goods-detail/
 | `generate` | 生成详情页 | indigo | `/` | GenerateView |
 | `generate-without-text` | 生成详情场景 | cyan | `/generate-without-text` | GenerateWithoutTextView |
 | `single-image-generate` | 单图生成 | emerald | `/single-image-generate` | SingleImageGenerateView |
+| `multi-image-edit` | 多图编辑 | teal | `/multi-image-edit` | MultiImageEditView |
 | `image-edit` | 单图编辑 | purple | `/edit-image` | EditImageView |
 | `background-removal` | 移除背景 | pink | `/background-removal` | BackgroundRemoval |
 
@@ -192,6 +196,10 @@ auto-generate-goods-detail/
 - 节点 2：图像比例
 - 节点 3：用户提示词
 - 节点 5、6、11、12、13、14：图片 URL（按上传数量填入）
+
+### 多图编辑（[MultiImageEditView.vue](src/views/MultiImageEditView.vue) `buildMultiImageEditNodeInfoList`）
+
+与"单图生成"逻辑完全一致（节点 2 / 3 / 5、6、11、12、13、14），仅 `Workflow ID` 不同（由 `multiImageEditWorkflowId` 提供）。taskType 标记为 `multi-image-edit`。
 
 ### 单图编辑（[EditImageView.vue](src/views/EditImageView.vue) `startEdit`）
 

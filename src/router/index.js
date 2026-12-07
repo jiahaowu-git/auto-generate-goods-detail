@@ -6,6 +6,7 @@ import EditImageView from "../views/EditImageView.vue";
 import HistoryListView from "../views/HistoryListView.vue";
 import HistoryDetailView from "../views/HistoryDetailView.vue";
 import SingleImageGenerateView from "../views/SingleImageGenerateView.vue";
+import MultiImageEditView from "../views/MultiImageEditView.vue";
 import BackgroundRemoval from "../views/BackgroundRemoval.vue";
 
 const routes = [
@@ -23,6 +24,11 @@ const routes = [
     path: "/single-image-generate",
     name: "single-image-generate",
     component: SingleImageGenerateView,
+  },
+  {
+    path: "/multi-image-edit",
+    name: "multi-image-edit",
+    component: MultiImageEditView,
   },
   {
     path: "/edit-image",

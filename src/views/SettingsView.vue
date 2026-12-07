@@ -30,6 +30,7 @@ const imageEditWorkflowId = ref(settingsStore.imageEditWorkflowId);
 const singleImageGenerateWorkflowId = ref(
   settingsStore.singleImageGenerateWorkflowId,
 );
+const multiImageEditWorkflowId = ref(settingsStore.multiImageEditWorkflowId);
 const backgroundRemovalWorkflowId = ref(
   settingsStore.backgroundRemovalWorkflowId,
 );
@@ -47,6 +48,7 @@ function saveSettings() {
   settingsStore.setSingleImageGenerateWorkflowId(
     singleImageGenerateWorkflowId.value,
   );
+  settingsStore.setMultiImageEditWorkflowId(multiImageEditWorkflowId.value);
   settingsStore.setBackgroundRemovalWorkflowId(
     backgroundRemovalWorkflowId.value,
   );
@@ -60,12 +62,14 @@ function clearSettings() {
   goodsDetailWithoutTextWorkflowId.value = "";
   imageEditWorkflowId.value = "";
   singleImageGenerateWorkflowId.value = "";
+  multiImageEditWorkflowId.value = "";
   backgroundRemovalWorkflowId.value = "";
   settingsStore.clearApiKey();
   settingsStore.clearGoodsDetailWorkflowId();
   settingsStore.clearGoodsDetailWithoutTextWorkflowId();
   settingsStore.clearImageEditWorkflowId();
   settingsStore.clearSingleImageGenerateWorkflowId();
+  settingsStore.clearMultiImageEditWorkflowId();
   settingsStore.clearBackgroundRemovalWorkflowId();
   showAlert("清除成功", "配置已清除。");
 }
@@ -196,6 +200,25 @@ watch(rhId, (newValue, oldValue) => {
                   >RunningHub</a
                 >
                 平台的工作流模板中获取，用于单图生成
+              </span>
+            </template>
+          </BaseInput>
+
+          <BaseInput
+            v-model="multiImageEditWorkflowId"
+            label="多图编辑 Workflow ID"
+            placeholder="请输入工作流 ID"
+          >
+            <template #helper>
+              <span class="text-sm text-gray-500">
+                在
+                <a
+                  :href="settingsStore.getCurrentBaseUrl()"
+                  target="_blank"
+                  class="text-indigo-600 hover:underline"
+                  >RunningHub</a
+                >
+                平台的工作流模板中获取，用于多图编辑
               </span>
             </template>
           </BaseInput>

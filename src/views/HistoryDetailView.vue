@@ -54,6 +54,10 @@ const isSingleImageGenerateTask = computed(() => {
   return history.value?.taskType === "single-image-generate";
 });
 
+const isMultiImageEditTask = computed(() => {
+  return history.value?.taskType === "multi-image-edit";
+});
+
 const isGenerateWithoutTextTask = computed(() => {
   return history.value?.taskType === "generate-without-text";
 });
@@ -65,6 +69,7 @@ const isBackgroundRemovalTask = computed(() => {
 const taskTypeText = computed(() => {
   if (isImageEditTask.value) return "单图编辑";
   if (isSingleImageGenerateTask.value) return "单图生成";
+  if (isMultiImageEditTask.value) return "多图编辑";
   if (isGenerateWithoutTextTask.value) return "生成详情页-无字";
   if (isBackgroundRemovalTask.value) return "移除背景";
   return "生成详情页";
@@ -73,6 +78,7 @@ const taskTypeText = computed(() => {
 const taskTypeColor = computed(() => {
   if (isImageEditTask.value) return "bg-purple-100 text-purple-800";
   if (isSingleImageGenerateTask.value) return "bg-emerald-100 text-emerald-800";
+  if (isMultiImageEditTask.value) return "bg-teal-100 text-teal-800";
   if (isGenerateWithoutTextTask.value) return "bg-cyan-100 text-cyan-800";
   if (isBackgroundRemovalTask.value) return "bg-pink-100 text-pink-800";
   return "bg-indigo-100 text-indigo-800";
@@ -82,6 +88,9 @@ const taskTitle = computed(() => {
   if (isImageEditTask.value) return "单图编辑";
   if (isBackgroundRemovalTask.value) return "移除背景";
   if (isSingleImageGenerateTask.value) {
+    return history.value?.prompt || "未命名任务";
+  }
+  if (isMultiImageEditTask.value) {
     return history.value?.prompt || "未命名任务";
   }
   return history.value?.goods_name || "未命名任务";
@@ -402,6 +411,8 @@ function regenerate() {
     router.push("/edit-image");
   } else if (taskType === "single-image-generate") {
     router.push("/single-image-generate");
+  } else if (taskType === "multi-image-edit") {
+    router.push("/multi-image-edit");
   } else if (taskType === "generate-without-text") {
     router.push("/generate-without-text");
   } else {
@@ -680,7 +691,9 @@ async function tryRecoverPartialResults(taskResult) {
               </div>
             </div>
           </template>
-          <template v-else-if="isSingleImageGenerateTask">
+          <template
+            v-else-if="isSingleImageGenerateTask || isMultiImageEditTask"
+          >
             <div class="grid grid-cols-2 md:grid-cols-3 gap-6 mb-6">
               <div
                 class="bg-gray-50 rounded-lg p-4 flex flex-col"
@@ -894,7 +907,7 @@ async function tryRecoverPartialResults(taskResult) {
               {{
                 isImageEditTask
                   ? "编辑结果"
-                  : isSingleImageGenerateTask
+                  : isSingleImageGenerateTask || isMultiImageEditTask
                     ? "生成的图片"
                     : "生成的详情页图片"
               }}
@@ -911,7 +924,9 @@ async function tryRecoverPartialResults(taskResult) {
           </div>
           <div
             :class="
-              isImageEditTask || isSingleImageGenerateTask
+              isImageEditTask ||
+              isSingleImageGenerateTask ||
+              isMultiImageEditTask
                 ? 'flex justify-center'
                 : 'grid grid-cols-2 gap-6'
             "
@@ -925,13 +940,19 @@ async function tryRecoverPartialResults(taskResult) {
                 :src="img"
                 class="w-full rounded-lg shadow-md hover:shadow-xl transition-shadow"
                 :class="
-                  isImageEditTask || isSingleImageGenerateTask
+                  isImageEditTask ||
+                  isSingleImageGenerateTask ||
+                  isMultiImageEditTask
                     ? 'max-w-lg mx-auto'
                     : ''
                 "
               />
               <p
-                v-if="!isImageEditTask && !isSingleImageGenerateTask"
+                v-if="
+                  !isImageEditTask &&
+                  !isSingleImageGenerateTask &&
+                  !isMultiImageEditTask
+                "
                 class="text-center text-gray-600 text-sm font-medium"
               >
                 第 {{ index + 1 }} 张

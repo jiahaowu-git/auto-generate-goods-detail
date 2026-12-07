@@ -73,6 +73,9 @@ export const useSettingsStore = defineStore("settings", () => {
   const singleImageGenerateWorkflowId = ref(
     safeGetItem("single_image_generate_workflow_id", "2064943676937297921"),
   );
+  const multiImageEditWorkflowId = ref(
+    safeGetItem("multi_image_edit_workflow_id", "2129805180794400769"),
+  );
   const backgroundRemovalWorkflowId = ref(
     safeGetItem("background_removal_wokflow_id", "2080116051123204098"),
   );
@@ -108,6 +111,11 @@ export const useSettingsStore = defineStore("settings", () => {
   watch(singleImageGenerateWorkflowId, (newValue) => {
     if (newValue) safeSetItem("single_image_generate_workflow_id", newValue);
     else safeRemoveItem("single_image_generate_workflow_id");
+  });
+
+  watch(multiImageEditWorkflowId, (newValue) => {
+    if (newValue) safeSetItem("multi_image_edit_workflow_id", newValue);
+    else safeRemoveItem("multi_image_edit_workflow_id");
   });
 
   watch(backgroundRemovalWorkflowId, (newValue) => {
@@ -170,6 +178,14 @@ export const useSettingsStore = defineStore("settings", () => {
     singleImageGenerateWorkflowId.value = "";
   }
 
+  function setMultiImageEditWorkflowId(id) {
+    multiImageEditWorkflowId.value = id;
+  }
+
+  function clearMultiImageEditWorkflowId() {
+    multiImageEditWorkflowId.value = "";
+  }
+
   function setBackgroundRemovalWorkflowId(id) {
     backgroundRemovalWorkflowId.value = id;
   }
@@ -187,6 +203,7 @@ export const useSettingsStore = defineStore("settings", () => {
     goodsDetailWithoutTextWorkflowId,
     imageEditWorkflowId,
     singleImageGenerateWorkflowId,
+    multiImageEditWorkflowId,
     backgroundRemovalWorkflowId,
     setApiKey,
     clearApiKey,
@@ -199,6 +216,8 @@ export const useSettingsStore = defineStore("settings", () => {
     clearImageEditWorkflowId,
     setSingleImageGenerateWorkflowId,
     clearSingleImageGenerateWorkflowId,
+    setMultiImageEditWorkflowId,
+    clearMultiImageEditWorkflowId,
     setBackgroundRemovalWorkflowId,
     clearBackgroundRemovalWorkflowId,
   };

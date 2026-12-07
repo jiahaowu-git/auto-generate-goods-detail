@@ -10,6 +10,11 @@ import {
 } from "../services/runninghub";
 import { checkQueueAvailability } from "../services/queue";
 import { useAlertModal } from "../composables/useAlertModal";
+import RegenerateNotice from "../components/RegenerateNotice.vue";
+import {
+  consumeRegenerateDraft,
+  createPlaceholderFiles,
+} from "../composables/useRegenerateDraft";
 import LoadingOverlay from "../components/LoadingOverlay.vue";
 import ConfirmModal from "../components/ConfirmModal.vue";
 import AppIcon from "../components/ui/AppIcon.vue";
@@ -649,6 +654,25 @@ async function startEdit() {
     isRunning.value = false;
   }
 }
+/* ---------------- 「再次生成」回填（纯展示 + 表单初值） ---------------- */
+
+const restoreMessage = ref("");
+
+onMounted(() => {
+  const draft = consumeRegenerateDraft("image-edit");
+  if (!draft) return;
+
+  formData.value.editContent = draft.editContent || "";
+
+  const url = Array.isArray(draft.imageUrls) ? draft.imageUrls[0] : "";
+  if (url) {
+    imageUrl.value = url;
+    imageFile.value = createPlaceholderFiles([url])[0];
+  }
+
+  restoreMessage.value =
+    "已从历史记录恢复上次输入（原图 + 修改内容），可修改后重新生成";
+});
 </script>
 
 <template>
@@ -667,6 +691,11 @@ async function startEdit() {
             <AppIcon name="brush" :size="14" />AI 改图
           </span>
         </div>
+
+        <RegenerateNotice
+          :message="restoreMessage"
+          @close="restoreMessage = ''"
+        />
 
         <div
           v-if="!hasApiKey || !hasWorkflowId"

@@ -1,10 +1,15 @@
 <script setup>
-import { ref, computed } from "vue";
+import { ref, computed, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { useSettingsStore, useHistoryStore } from "../stores/settings";
 import { uploadFile, submitTask } from "../services/runninghub";
 import { checkQueueAvailability } from "../services/queue";
 import { useAlertModal } from "../composables/useAlertModal";
+import RegenerateNotice from "../components/RegenerateNotice.vue";
+import {
+  consumeRegenerateDraft,
+  createPlaceholderFiles,
+} from "../composables/useRegenerateDraft";
 import LoadingOverlay from "../components/LoadingOverlay.vue";
 import ConfirmModal from "../components/ConfirmModal.vue";
 import AppIcon from "../components/ui/AppIcon.vue";
@@ -174,6 +179,25 @@ function handleCloseQueueWarning() {
   queueWarningMessage.value = "";
   statusMessage.value = "";
 }
+/* ---------------- 「再次生成」回填（纯展示 + 表单初值） ---------------- */
+
+const restoreMessage = ref("");
+
+onMounted(() => {
+  const draft = consumeRegenerateDraft("background-removal");
+  if (!draft) return;
+
+  formData.value.text = draft.prompt || "";
+
+  const url = Array.isArray(draft.imageUrls) ? draft.imageUrls[0] : "";
+  if (url) {
+    imageUrl.value = url;
+    imageFile.value = createPlaceholderFiles([url])[0];
+  }
+
+  restoreMessage.value =
+    "已从历史记录恢复上次输入（原图 + 主体关键词），可修改后重新生成";
+});
 </script>
 
 <template>
@@ -191,6 +215,11 @@ function handleCloseQueueWarning() {
           <AppIcon name="eraser" :size="14" />智能抠图
         </span>
       </div>
+
+      <RegenerateNotice
+        :message="restoreMessage"
+        @close="restoreMessage = ''"
+      />
 
       <div v-if="!hasApiKey || !hasWorkflowId" class="notice notice-warn mb-6">
         <AppIcon name="alert-triangle" :size="18" />

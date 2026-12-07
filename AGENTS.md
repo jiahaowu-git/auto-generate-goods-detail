@@ -57,6 +57,7 @@
 16. **背景视差**：`SceneBackground` 监听 `scroll`（`passive` + `rAF`）把 `1 - exp(-scrollY / 420)` 写入根元素 `--parallax`（0~1 有上限），各图层用 `translate3d(0, calc(var(--parallax) * Npx), 0)` 做不同位移。开启系统「减少动态效果」时视差必须关闭；新增图层时记得给 `--parallax` 位移。
 17. **历史列表分页**：`HistoryListView.vue` 每页固定 9 条（`PAGE_SIZE`）。统计卡片与类型分布必须基于**全部**记录；删除 / 清空后由 `watch(totalPages)` 修正越界页码。
 18. **动效无障碍**：`prefers-reduced-motion` 下降级装饰性动效，但**加载指示器（`.animate-spin`）必须保留**——它承载"任务进行中"的信息，停掉会让用户误以为页面卡死。
+19. **再次生成回填**：历史详情页「再次生成」必须回填该任务的全部原始输入（提示词 / 修改内容 / 产品信息 / 比例 / 数量 / 已上传图片）。实现走 `src/composables/useRegenerateDraft.js`：`setRegenerateDraft()` 写入 → `router.push` → 目标页 `onMounted` 用 `consumeRegenerateDraft(taskType)` 取出并回填（取出即清空）。新增生成页时记得接入回填；**禁止**用路由 query 传图片 URL（过长易被截断）。
 
 ## 4. 工作流节点索引（速查）
 

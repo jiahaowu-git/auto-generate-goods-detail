@@ -1,10 +1,15 @@
 <script setup>
-import { ref, computed } from "vue";
+import { ref, computed, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { useSettingsStore } from "../stores/settings";
 import { uploadFile, submitTask } from "../services/runninghub";
 import { checkQueueAvailability } from "../services/queue";
 import { useAlertModal } from "../composables/useAlertModal";
+import RegenerateNotice from "../components/RegenerateNotice.vue";
+import {
+  consumeRegenerateDraft,
+  createPlaceholderFiles,
+} from "../composables/useRegenerateDraft";
 import LoadingOverlay from "../components/LoadingOverlay.vue";
 import ConfirmModal from "../components/ConfirmModal.vue";
 import AppIcon from "../components/ui/AppIcon.vue";
@@ -269,6 +274,26 @@ function handleCloseQueueWarning() {
   queueWarningMessage.value = "";
   statusMessage.value = "";
 }
+/* ---------------- 「再次生成」回填（纯展示 + 表单初值） ---------------- */
+
+const restoreMessage = ref("");
+
+onMounted(() => {
+  const draft = consumeRegenerateDraft("generate-without-text");
+  if (!draft) return;
+
+  // 只回填表单里实际存在的字段，避免把历史记录里的其它字段带进来
+  for (const key of Object.keys(formData.value)) {
+    const value = draft[key];
+    if (value !== undefined && value !== null) formData.value[key] = value;
+  }
+
+  const urls = Array.isArray(draft.imageUrls) ? draft.imageUrls : [];
+  imageUrls.value = [...urls];
+  imageFiles.value = createPlaceholderFiles(urls);
+
+  restoreMessage.value = `已从历史记录恢复上次输入（${urls.length} 张产品图），可修改后重新生成`;
+});
 </script>
 
 <template>
@@ -286,6 +311,11 @@ function handleCloseQueueWarning() {
           <AppIcon name="sparkles" :size="14" />AI 无字详情页
         </span>
       </div>
+
+      <RegenerateNotice
+        :message="restoreMessage"
+        @close="restoreMessage = ''"
+      />
 
       <div
         v-if="!hasApiKey || !hasGoodsDetailWithoutTextWorkflowId"

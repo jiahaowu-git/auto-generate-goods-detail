@@ -4,6 +4,7 @@ import { useRoute, useRouter } from "vue-router";
 import { useSettingsStore, useHistoryStore } from "../stores/settings";
 import { queryTaskStatus, queryTaskResult } from "../services/runninghub";
 import { useAlertModal } from "../composables/useAlertModal";
+import { setRegenerateDraft } from "../composables/useRegenerateDraft";
 import AppIcon from "../components/ui/AppIcon.vue";
 import BaseButton from "../components/ui/BaseButton.vue";
 import { handleImageError } from "../components/ui/imgFallback";
@@ -407,18 +408,36 @@ async function refreshTask() {
  * 让用户使用相同参数重新提交（参数回填不在本次范围内）。
  */
 function regenerate() {
-  const taskType = history.value?.taskType;
-  if (taskType === "image-edit") {
-    router.push("/edit-image");
-  } else if (taskType === "single-image-generate") {
-    router.push("/single-image-generate");
-  } else if (taskType === "multi-image-edit") {
-    router.push("/multi-image-edit");
-  } else if (taskType === "generate-without-text") {
-    router.push("/generate-without-text");
-  } else {
-    router.push("/");
-  }
+  const item = history.value;
+  if (!item) return;
+
+  const taskType = item.taskType;
+
+  // 把该任务的原始输入放进草稿容器，目标页面 onMounted 时回填
+  setRegenerateDraft({
+    taskType,
+    goods_name: item.goods_name,
+    brand_name: item.brand_name,
+    target_audience: item.target_audience,
+    theme: item.theme,
+    visual_style: item.visual_style,
+    goods_features: item.goods_features,
+    image_ratio: item.image_ratio,
+    image_num: item.image_num,
+    prompt: item.prompt,
+    editContent: item.editContent,
+    imageUrls: Array.isArray(item.imageUrls) ? [...item.imageUrls] : [],
+  });
+
+  const routeMap = {
+    "image-edit": "/edit-image",
+    "single-image-generate": "/single-image-generate",
+    "multi-image-edit": "/multi-image-edit",
+    "generate-without-text": "/generate-without-text",
+    "background-removal": "/background-removal",
+    generate: "/",
+  };
+  router.push(routeMap[taskType] || "/");
 }
 
 /**

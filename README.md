@@ -22,6 +22,7 @@
 - 📦 **批量管理**：最多 6 张图片、详情页字段齐全（品牌、人群、主题、风格等）
 - 📥 **一键下载**：将生成结果打包为 ZIP 下载
 - 📋 **历史记录**：所有任务自动保存，可查看状态、重新进入详情、删除/清空、按 taskType 分类显示；列表每页 9 条并提供分页导航，顶部统计卡片与任务类型分布条基于全部记录
+- 🔁 **再次生成**：历史详情页点「再次生成」会跳到对应生成页，并**自动回填该任务的全部原始输入**（提示词 / 修改内容 / 产品信息 / 比例 / 数量 / 已上传图片），改完即可重新提交
 - 🏔️ **场景视觉**：天空云山场景背景（多层滚动视差）+ 毛玻璃卡片 + 层叠玻璃面板 + 品牌水印，导航高亮指示器与页面切换均带过渡动效
 - 💾 **本地存储**：配置存 localStorage、历史存 IndexedDB（GB 级容量）
 - 🧩 **组件化架构**：顶部导航栏（`AppNav`）、确认弹窗（`ConfirmModal`）、全局加载遮罩（`LoadingOverlay`）、基础 UI 组件（`BaseButton` / `BaseInput` / `BaseRadio` / `BaseCard` / `BaseIconButton`）、图标（`AppIcon`）、品牌标识（`AppLogo`）、场景背景（`SceneBackground`）等可复用组件
@@ -237,6 +238,7 @@ auto-generate-goods-detail/
 - **背景视差**：场景拆成天空/云/远山/中山/近山 5 个图层，`SceneBackground` 监听 `scroll`（`passive` + `requestAnimationFrame`）把饱和曲线 `1 - exp(-scrollY / 420)` 写入根元素的 `--parallax`（0~1，有上限，长页面滚到底山峦不会被推出视口），各图层用 `translate3d(0, calc(var(--parallax) * Npx), 0)` 做不同位移（越近位移越大），层叠玻璃面板同样跟随。开启系统「减少动态效果」时视差自动关闭
 - **图标**：统一使用 `<AppIcon name="xxx" :size="18" />`（内联 SVG，离线可用，见 `src/components/ui/AppIcon.vue`），**禁止**再引入 `@iconify/vue` 等联网图标库；品牌标识用 `<AppLogo />`
 - **历史列表分页**：每页固定 9 条（`HistoryListView.vue` 的 `PAGE_SIZE`），记录数超过一页时在列表下方显示分页导航（首页/上一页/页码窗口/下一页/末页，页码窗口最多 5 个并随当前页滑动）。翻页后自动回到页面顶部；删除或清空记录导致总页数减少时，`watch(totalPages)` 会把越界的当前页修正到最后一页。统计卡片与类型分布始终基于**全部**记录，不受分页影响
+- **再次生成回填**：历史详情页 `regenerate()` 先用 `setRegenerateDraft()` 把原始输入（表单字段 + `imageUrls`）写进 `src/composables/useRegenerateDraft.js` 的模块级草稿，再 `router.push` 到对应生成页；生成页 `onMounted` 用 `consumeRegenerateDraft(taskType)` 取出并回填（取出即清空，二次进入不会重复回填）。图片用 `createPlaceholderFiles()` 生成占位 File 以满足"已上传"校验与计数，提交时仍使用 `imageUrls`。**跨路由传数据不要拼 query**（图片 URL 很长易被截断）
 - **圆形图标按钮**：删除图片 / 删除记录等场景统一用 `<BaseIconButton variant="danger|ghost|solid" size="sm|md" label="..." />`，**禁止**在 view 中散写圆形图标按钮
 - **图片兜底**：渲染外部图片（历史记录的上传图 / 结果图）时统一加 `@error="handleImageError"`（见 `src/components/ui/imgFallback.js`），避免链接失效出现破图图标
 - API 基址：所有 HTTP 请求必须通过 `useSettingsStore().getCurrentBaseUrl()` 获取当前 base_url，**禁止**在 service 文件中再定义 `const BASE_URL = ...` 常量。这样用户切换站点后所有调用立即跟随

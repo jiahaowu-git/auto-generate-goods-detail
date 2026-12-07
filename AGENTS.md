@@ -6,7 +6,7 @@
 
 - **项目名**：`auto-generate-goods-detail`（自动生成产品详情页）
 - **作者 / 仓库**：[jiahaowu-git](https://github.com/jiahaowu-git) / `auto-generate-goods-detail`
-- **简介**：基于 Vue 3 + Vite + Pinia 的前端工具，对接 RunningHub AI 工作流，提供 5 种生成模式（详情页、无文字详情页、单图生成、单图编辑、移除背景）+ 历史记录 + 设置。
+- **简介**：基于 Vue 3 + Vite + Pinia 的前端工具，对接 RunningHub AI 工作流，提供 6 种生成模式（详情页、无文字详情页、单图生成、单图编辑、多图编辑、移除背景）+ 历史记录（分页）+ 设置。
 - **当前版本**：见 [package.json](package.json) `version` 字段。
 
 技术栈：Vue 3（Composition API + `<script setup>`）、Vue Router 4、Pinia 2、Vite 5、UnoCSS、IndexedDB、file-saver、JSZip。详细结构、功能、路由、节点说明见 [README.md](README.md)。
@@ -22,13 +22,13 @@
 │   └── STORAGE.md               # 客户端存储方案
 ├── public/                      # 静态资源
 ├── src/
-│   ├── components/              # 通用组件（含 ui/ 基础组件）
+│   ├── components/              # 通用组件（AppNav / ConfirmModal / LoadingOverlay + ui/ 基础组件）
 │   ├── composables/             # useAlertModal 等
 │   ├── router/                  # 路由表
 │   ├── services/                # db / queue / runninghub 客户端
 │   ├── stores/                  # Pinia stores
-│   ├── styles/                  # 全局样式
-│   └── views/                   # 5 个业务页 + 历史 + 设置
+│   ├── styles/                  # common.css 设计系统（令牌 + 语义类）
+│   └── views/                   # 6 个业务页 + 历史（列表 / 详情）+ 设置
 ├── index.html
 ├── package.json
 ├── uno.config.ts
@@ -46,10 +46,17 @@
    - `ConfirmModal`（确认 / 询问）
    - `useAlertModal` composable（信息提示）
 7. **顶部导航栏**：`<AppNav />`（`src/components/AppNav.vue`）由 `src/App.vue` **全局渲染一次**，view 中**禁止**再引入或复制导航栏代码。`App.vue` 会根据 `route.path` 自动传 `history-match`（`/history/:taskId` 等子路由自动用 `includes` 保持"历史记录"高亮）。导航常驻不随路由重建，因此菜单高亮指示器能在页面切换时平滑滑动。
-8. **基础 UI 组件**：统一使用 `src/components/ui/` 下的 `BaseButton` / `BaseInput` / `BaseRadio` / `BaseCard` 等。**禁止**在 view 中散写 `<button>` / `<input class="...">` / 自制 radio，已有的旧实现应渐进迁移。
+8. **基础 UI 组件**：统一使用 `src/components/ui/` 下的 `BaseButton` / `BaseInput` / `BaseRadio` / `BaseCard` / `BaseSelect` / `BaseTextarea` / `BaseIconButton` 等。**禁止**在 view 中散写 `<button>` / `<input class="...">` / 自制 radio，已有的旧实现应渐进迁移。
 9. **API 基址**：所有 HTTP 请求必须通过 `useSettingsStore().getCurrentBaseUrl()` 获取当前 base_url，**禁止**在 service 中定义 `const BASE_URL = ...` 常量，确保切换站点后所有调用立即跟随。
 10. **历史详情失败恢复**：当主任务 `FAILED` 但 `taskUsageList` 中存在 `SUCCESS` 的子任务时，详情页会自动遍历子任务尝试恢复部分结果图。三条入口（`onMounted` / 轮询中状态变更 / 轮询中 API 抛出 `apiCode` 业务错误）均需覆盖恢复逻辑。
 11. **节点 ID 修改**：任何修改工作流节点 ID（如 `nodeId: "37"` → `"42"`）的改动，必须确认对应的 `fieldName` / `fieldValue` 一并对齐，且提交信息需明确写出"哪个视图、哪个节点、为什么改"。
+12. **设计系统**：颜色 / 圆角 / 阴影 / 动效统一走 `src/styles/common.css` 的 CSS 变量与语义化 class（`.page` / `.surface` / `.control` / `.btn` / `.badge` / `.notice` / `.dropzone` / `.stat` / `.meter` / `.empty` / `.field-label` 等）。视图层优先用语义 class，**禁止**散写长串原子类。
+13. **视觉风格**：天空云山场景背景（`SceneBackground.vue`）+ 毛玻璃卡片（`.surface`）+ 层叠玻璃面板（`App.vue` 的 `.glass-stack`）+ 右下角水印。**场景背景禁止使用 SVG 滤镜（`feGaussianBlur` 等）**——全屏滤镜叠加 `backdrop-filter` 会导致渲染卡顿，云雾一律用径向渐变实现。
+14. **图标与品牌**：统一使用 `<AppIcon name="xxx" :size="18" />`（内联 SVG，离线可用），**禁止**再引入 `@iconify/vue` 等联网图标库；品牌标识用 `<AppLogo />`；删除图片 / 删除记录等圆形图标按钮用 `<BaseIconButton>`。
+15. **图片兜底**：渲染外部图片（历史记录的上传图 / 结果图）时统一加 `@error="handleImageError"`（`src/components/ui/imgFallback.js`），避免链接失效出现破图图标。
+16. **背景视差**：`SceneBackground` 监听 `scroll`（`passive` + `rAF`）把 `1 - exp(-scrollY / 420)` 写入根元素 `--parallax`（0~1 有上限），各图层用 `translate3d(0, calc(var(--parallax) * Npx), 0)` 做不同位移。开启系统「减少动态效果」时视差必须关闭；新增图层时记得给 `--parallax` 位移。
+17. **历史列表分页**：`HistoryListView.vue` 每页固定 9 条（`PAGE_SIZE`）。统计卡片与类型分布必须基于**全部**记录；删除 / 清空后由 `watch(totalPages)` 修正越界页码。
+18. **动效无障碍**：`prefers-reduced-motion` 下降级装饰性动效，但**加载指示器（`.animate-spin`）必须保留**——它承载"任务进行中"的信息，停掉会让用户误以为页面卡死。
 
 ## 4. 工作流节点索引（速查）
 
@@ -60,6 +67,9 @@
 | SingleImageGenerateView | 2 | 比例 | 图像比例 |
 | SingleImageGenerateView | 3 | text | 用户提示词 |
 | SingleImageGenerateView | 5/6/11/12/13/14 | url | 参考图 URL（按上传数量填） |
+| MultiImageEditView | 2 | 比例 | 图像比例（与单图生成一致，仅 Workflow ID 不同） |
+| MultiImageEditView | 3 | text | 用户提示词 |
+| MultiImageEditView | 5/6/11/12/13/14 | url | 参考图 URL（按上传数量填） |
 | EditImageView | 2 | url | 原图 URL |
 | EditImageView | 5 | text | 修改内容文本 |
 | BackgroundRemoval | 3 | url | 原图 URL |

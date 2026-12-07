@@ -1,6 +1,6 @@
 # 自动生成产品详情页
 
-> 基于 RunningHub AI 工作流的产品详情页批量生成工具。支持详情页生成、无文字详情页生成、单图生成、单图编辑（带遮罩）、移除背景五种模式，并提供完整的历史记录与设置管理。
+> 基于 RunningHub AI 工作流的产品详情页批量生成工具。支持详情页生成、无文字详情页生成、单图生成、单图编辑（带遮罩）、多图编辑、移除背景六种模式，并提供完整的历史记录（分页浏览）与设置管理。
 
 ## 项目简介
 
@@ -10,19 +10,21 @@
 - **生成详情图场景**：与详情页生成使用相同表单，但调用"无文字"工作流，输出无文字叠加的详情图
 - **单图生成**：基于 1-6 张参考图与提示词生成单张 AI 图片
 - **单图编辑**：上传单张图片 + 文字描述，支持画笔遮罩局部重绘
+- **多图编辑**：与单图生成同一套流程（1-6 张参考图 + 提示词 + 比例），仅调用不同的工作流
 - **移除背景**：上传单张图片 + 输入英文主体关键词（如 `human`），调用"移除背景"工作流输出透明背景图
 
 所有任务自动持久化到本地，任务状态实时轮询，结果图片可一键打包下载。
 
 ## 功能特性
 
-- 🎨 **五种生成模式**：详情页生成 / 无文字详情页 / 单图生成 / 单图编辑（带遮罩编辑器）/ 移除背景
+- 🎨 **六种生成模式**：详情页生成 / 无文字详情页 / 单图生成 / 单图编辑（带遮罩编辑器）/ 多图编辑 / 移除背景
 - 🖌️ **遮罩编辑器**：圆形/方形画笔、透明度/颜色/大小可调、支持撤销（Ctrl+Z）
 - 📦 **批量管理**：最多 6 张图片、详情页字段齐全（品牌、人群、主题、风格等）
 - 📥 **一键下载**：将生成结果打包为 ZIP 下载
-- 📋 **历史记录**：所有任务自动保存，可查看状态、重新进入详情、删除/清空、按 taskType 分类显示
+- 📋 **历史记录**：所有任务自动保存，可查看状态、重新进入详情、删除/清空、按 taskType 分类显示；列表每页 9 条并提供分页导航，顶部统计卡片与任务类型分布条基于全部记录
+- 🏔️ **场景视觉**：天空云山场景背景（多层滚动视差）+ 毛玻璃卡片 + 层叠玻璃面板 + 品牌水印，导航高亮指示器与页面切换均带过渡动效
 - 💾 **本地存储**：配置存 localStorage、历史存 IndexedDB（GB 级容量）
-- 🧩 **组件化架构**：顶部导航栏（`AppNav`）、确认弹窗（`ConfirmModal`）、全局加载遮罩（`LoadingOverlay`）、基础 UI 组件（`BaseButton` / `BaseInput` / `BaseRadio` / `BaseCard`）等可复用组件
+- 🧩 **组件化架构**：顶部导航栏（`AppNav`）、确认弹窗（`ConfirmModal`）、全局加载遮罩（`LoadingOverlay`）、基础 UI 组件（`BaseButton` / `BaseInput` / `BaseRadio` / `BaseCard` / `BaseIconButton`）、图标（`AppIcon`）、品牌标识（`AppLogo`）、场景背景（`SceneBackground`）等可复用组件
 - 🌐 **多站点支持**：可在 Settings 切换国内站 / 国际站，影响所有后续 API 请求的 base_url
 - 🔔 **统一提示**：所有用户提示均走 `useAlertModal` + `ConfirmModal`，无浏览器原生 alert/confirm
 
@@ -229,7 +231,7 @@ auto-generate-goods-detail/
 - **跳转前 await**：所有"提交任务后跳转详情页"流程必须 `await store.addHistory()`，否则会因 IDB 写入未完成导致详情页查询失败
 - **统一提示**：业务中**禁止**使用浏览器原生 `alert` / `confirm`；必须使用 `ConfirmModal`（确认/询问）或 `useAlertModal` composable（信息提示），见 `src/composables/useAlertModal.js` 与 `src/components/ConfirmModal.vue`
 - 顶部导航栏：`<AppNav />`（`src/components/AppNav.vue`）由 `src/App.vue` 全局渲染一次，**禁止**在 view 中引入或复制导航栏代码。`App.vue` 会根据路由自动传 `history-match`，`/history/:taskId` 等子路由自动保持"历史记录"高亮
-- 基础 UI 组件：所有页面统一使用 `src/components/ui/` 下的 `BaseButton` / `BaseInput` / `BaseRadio` / `BaseCard`。**禁止**在 view 中散写 `<button>` / `<input class="...">` / 自制 radio 等，已有的旧实现应渐进迁移
+- 基础 UI 组件：所有页面统一使用 `src/components/ui/` 下的 `BaseButton` / `BaseInput` / `BaseRadio` / `BaseCard` / `BaseSelect` / `BaseTextarea` / `BaseIconButton`。**禁止**在 view 中散写 `<button>` / `<input class="...">` / 自制 radio 等，已有的旧实现应渐进迁移
 - **设计系统**：颜色 / 圆角 / 阴影 / 动效统一走 `src/styles/common.css` 的 CSS 变量与语义化 class（`.page` / `.surface` / `.control` / `.btn` / `.badge` / `.notice` / `.dropzone` / `.stat` / `.meter` / `.empty` 等），视图层优先用语义 class，避免散写长串原子类
 - **视觉风格**：天空云山场景背景（`SceneBackground.vue`，纯 SVG、无滤镜）+ 毛玻璃卡片（`.surface`）+ 层叠玻璃面板（`App.vue` 的 `.glass-stack`）+ 右下角品牌水印。**场景背景禁止使用 SVG 滤镜（feGaussianBlur 等）**——全屏滤镜叠加 `backdrop-filter` 会导致渲染卡顿，云雾一律用径向渐变实现
 - **背景视差**：场景拆成天空/云/远山/中山/近山 5 个图层，`SceneBackground` 监听 `scroll`（`passive` + `requestAnimationFrame`）把饱和曲线 `1 - exp(-scrollY / 420)` 写入根元素的 `--parallax`（0~1，有上限，长页面滚到底山峦不会被推出视口），各图层用 `translate3d(0, calc(var(--parallax) * Npx), 0)` 做不同位移（越近位移越大），层叠玻璃面板同样跟随。开启系统「减少动态效果」时视差自动关闭

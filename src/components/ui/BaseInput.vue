@@ -19,6 +19,10 @@ const props = defineProps({
     type: String,
     default: "",
   },
+  icon: {
+    type: String,
+    default: "",
+  },
   error: {
     type: String,
     default: "",
@@ -49,7 +53,9 @@ function togglePasswordVisibility() {
 
 <template>
   <div class="w-full">
-    <label v-if="label" class="field-label">{{ label }}</label>
+    <label v-if="label" class="field-label">
+      <AppIcon v-if="icon" :name="icon" :size="16" />{{ label }}
+    </label>
     <div class="relative">
       <input
         :type="actualType"

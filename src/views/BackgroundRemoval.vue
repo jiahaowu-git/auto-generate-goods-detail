@@ -236,10 +236,10 @@ function handleCloseQueueWarning() {
                 <span class="dropzone-icon">
                   <AppIcon name="image-plus" :size="24" />
                 </span>
-                <span class="text-sm font-semibold text-slate-700"
+                <span class="dropzone-title"
                   >点击上传图片</span
                 >
-                <span class="text-xs text-slate-400">
+                <span class="dropzone-hint">
                   支持 JPG、PNG 格式，仅可上传 1 张
                 </span>
               </label>
@@ -272,6 +272,7 @@ function handleCloseQueueWarning() {
           <!-- 主体/产品 -->
           <div>
             <label class="field-label">
+              <AppIcon name="target" :size="16" />
               主体/产品 (请输入英文) <span class="text-red-500">*</span>
             </label>
             <textarea

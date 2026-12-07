@@ -709,10 +709,10 @@ async function startEdit() {
                   <span class="dropzone-icon">
                     <AppIcon name="image-plus" :size="24" />
                   </span>
-                  <span class="text-sm font-semibold text-slate-700"
+                  <span class="dropzone-title"
                     >点击上传图片</span
                   >
-                  <span class="text-xs text-slate-400"
+                  <span class="dropzone-hint"
                     >支持 JPG、PNG 格式，仅支持一张</span
                   >
                 </label>
@@ -749,7 +749,7 @@ async function startEdit() {
             </div>
 
             <div>
-              <label class="field-label">修改内容</label>
+              <label class="field-label"><AppIcon name="brush" :size="16" />修改内容</label>
               <textarea
                 v-model="formData.editContent"
                 rows="4"

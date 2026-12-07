@@ -124,6 +124,7 @@ watch(rhId, (newValue, oldValue) => {
           <BaseInput
             v-model="apiKey"
             type="password"
+            icon="key"
             label="RunningHub API Key"
             placeholder="请输入您的 API Key"
           >
@@ -152,6 +153,7 @@ watch(rhId, (newValue, oldValue) => {
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
           <BaseInput
             v-model="goodsDetailWorkflowId"
+            icon="layers"
             label="商品详情 Workflow ID"
             placeholder="请输入工作流 ID"
           >
@@ -171,6 +173,7 @@ watch(rhId, (newValue, oldValue) => {
 
           <BaseInput
             v-model="goodsDetailWithoutTextWorkflowId"
+            icon="file-text"
             label="无文字商品详情 Workflow ID"
             placeholder="请输入工作流 ID"
           >
@@ -190,6 +193,7 @@ watch(rhId, (newValue, oldValue) => {
 
           <BaseInput
             v-model="imageEditWorkflowId"
+            icon="brush"
             label="单图编辑 Workflow ID"
             placeholder="请输入工作流 ID"
           >
@@ -209,6 +213,7 @@ watch(rhId, (newValue, oldValue) => {
 
           <BaseInput
             v-model="singleImageGenerateWorkflowId"
+            icon="sparkles"
             label="单图生成 Workflow ID"
             placeholder="请输入工作流 ID"
           >
@@ -228,6 +233,7 @@ watch(rhId, (newValue, oldValue) => {
 
           <BaseInput
             v-model="multiImageEditWorkflowId"
+            icon="images"
             label="多图编辑 Workflow ID"
             placeholder="请输入工作流 ID"
           >
@@ -247,6 +253,7 @@ watch(rhId, (newValue, oldValue) => {
 
           <BaseInput
             v-model="backgroundRemovalWorkflowId"
+            icon="eraser"
             label="移除背景 Workflow ID"
             placeholder="请输入工作流 ID"
           >

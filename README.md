@@ -84,7 +84,7 @@ auto-generate-goods-detail/
 ├── public/                     # 静态资源（favicon、logo）
 ├── src/
 │   ├── components/             # 通用组件
-│   │   ├── ui/                 # 基础 UI 组件（BaseButton / BaseInput / BaseRadio / BaseCard / AppIcon / AppLogo / imgFallback）
+│   │   ├── ui/                 # 基础 UI 组件（BaseButton / BaseInput / BaseRadio / BaseCard / BaseIconButton / AppIcon / AppLogo / SceneBackground / imgFallback）
 │   │   ├── AppNav.vue          # 顶部导航栏公共组件（吸顶 + 路由高亮）
 │   │   ├── ConfirmModal.vue    # 通用确认/提示弹窗
 │   │   └── LoadingOverlay.vue  # 全局加载遮罩
@@ -231,6 +231,7 @@ auto-generate-goods-detail/
 - 顶部导航栏：`<AppNav />`（`src/components/AppNav.vue`）由 `src/App.vue` 全局渲染一次，**禁止**在 view 中引入或复制导航栏代码。`App.vue` 会根据路由自动传 `history-match`，`/history/:taskId` 等子路由自动保持"历史记录"高亮
 - 基础 UI 组件：所有页面统一使用 `src/components/ui/` 下的 `BaseButton` / `BaseInput` / `BaseRadio` / `BaseCard`。**禁止**在 view 中散写 `<button>` / `<input class="...">` / 自制 radio 等，已有的旧实现应渐进迁移
 - **设计系统**：颜色 / 圆角 / 阴影 / 动效统一走 `src/styles/common.css` 的 CSS 变量与语义化 class（`.page` / `.surface` / `.control` / `.btn` / `.badge` / `.notice` / `.dropzone` / `.stat` / `.meter` / `.empty` 等），视图层优先用语义 class，避免散写长串原子类
+- **视觉风格**：天空云山场景背景（`SceneBackground.vue`，纯 SVG、无滤镜）+ 毛玻璃卡片（`.surface`）+ 层叠玻璃面板（`App.vue` 的 `.glass-stack`）+ 右下角品牌水印。**场景背景禁止使用 SVG 滤镜（feGaussianBlur 等）**——全屏滤镜叠加 `backdrop-filter` 会导致渲染卡顿，云雾一律用径向渐变实现
 - **图标**：统一使用 `<AppIcon name="xxx" :size="18" />`（内联 SVG，离线可用，见 `src/components/ui/AppIcon.vue`），**禁止**再引入 `@iconify/vue` 等联网图标库；品牌标识用 `<AppLogo />`
 - **圆形图标按钮**：删除图片 / 删除记录等场景统一用 `<BaseIconButton variant="danger|ghost|solid" size="sm|md" label="..." />`，**禁止**在 view 中散写圆形图标按钮
 - **图片兜底**：渲染外部图片（历史记录的上传图 / 结果图）时统一加 `@error="handleImageError"`（见 `src/components/ui/imgFallback.js`），避免链接失效出现破图图标

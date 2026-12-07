@@ -344,10 +344,10 @@ function handleCloseQueueWarning() {
               <span class="dropzone-icon">
                 <AppIcon name="image-plus" :size="24" />
               </span>
-              <span class="text-sm font-semibold text-slate-700"
+              <span class="dropzone-title"
                 >点击上传图片</span
               >
-              <span class="text-xs text-slate-400">
+              <span class="dropzone-hint">
                 支持 JPG、PNG 格式，最多 6 张
               </span>
             </label>
@@ -401,6 +401,7 @@ function handleCloseQueueWarning() {
           <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div>
               <label class="field-label">
+                <AppIcon name="tag" :size="16" />
                 产品名称
                 <span class="text-red-500">*</span>
               </label>
@@ -413,7 +414,7 @@ function handleCloseQueueWarning() {
             </div>
 
             <div>
-              <label class="field-label">品牌名称</label>
+              <label class="field-label"><AppIcon name="star" :size="16" />品牌名称</label>
               <input
                 v-model="formData.brand_name"
                 type="text"
@@ -425,7 +426,7 @@ function handleCloseQueueWarning() {
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div>
-              <label class="field-label">目标人群</label>
+              <label class="field-label"><AppIcon name="users" :size="16" />目标人群</label>
               <input
                 v-model="formData.target_audience"
                 type="text"
@@ -435,7 +436,7 @@ function handleCloseQueueWarning() {
             </div>
 
             <div>
-              <label class="field-label">详情页主题</label>
+              <label class="field-label"><AppIcon name="palette" :size="16" />详情页主题</label>
               <input
                 v-model="formData.theme"
                 type="text"
@@ -446,7 +447,7 @@ function handleCloseQueueWarning() {
           </div>
 
           <div>
-            <label class="field-label">视觉风格</label>
+            <label class="field-label"><AppIcon name="droplet" :size="16" />视觉风格</label>
             <textarea
               v-model="formData.visual_style"
               rows="3"
@@ -456,7 +457,7 @@ function handleCloseQueueWarning() {
           </div>
 
           <div>
-            <label class="field-label">产品卖点</label>
+            <label class="field-label"><AppIcon name="zap" :size="16" />产品卖点</label>
             <textarea
               v-model="formData.goods_features"
               rows="3"
@@ -475,7 +476,7 @@ function handleCloseQueueWarning() {
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
           <div>
-            <label class="field-label">图片比例</label>
+            <label class="field-label"><AppIcon name="ratio" :size="16" />图片比例</label>
             <select v-model="formData.image_ratio" class="control">
               <option
                 v-for="option in imageRatioOptions"
@@ -488,7 +489,7 @@ function handleCloseQueueWarning() {
           </div>
 
           <div>
-            <label class="field-label">图片数量</label>
+            <label class="field-label"><AppIcon name="hash" :size="16" />图片数量</label>
             <input
               v-model="formData.image_num"
               type="number"

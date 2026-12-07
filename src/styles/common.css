@@ -1,5 +1,5 @@
 /* =========================================================
-   设计系统：设计令牌 + 全局基础样式 + 复用组件类
+   设计系统：天空云山场景 + 毛玻璃（Glassmorphism）
    约定：颜色 / 圆角 / 阴影 / 动效统一走这里的变量，
    视图层优先使用语义化 class，避免到处散写长串原子类。
    ========================================================= */
@@ -19,6 +19,7 @@
 
   /* 中性色（slate） */
   --ink-900: #0f172a;
+  --ink-800: #1e293b;
   --ink-700: #334155;
   --ink-500: #64748b;
   --ink-400: #94a3b8;
@@ -37,19 +38,32 @@
   --info-500: #0ea5e9;
   --info-50: #f0f9ff;
 
+  /* 玻璃态 */
+  --glass-strong: rgba(255, 255, 255, 0.9);
+  --glass: rgba(255, 255, 255, 0.78);
+  --glass-soft: rgba(255, 255, 255, 0.55);
+  --glass-border: rgba(255, 255, 255, 0.92);
+  --glass-shadow: 0 30px 70px -30px rgba(49, 46, 129, 0.42),
+    0 4px 14px -6px rgba(49, 46, 129, 0.12);
+
   /* 圆角 */
-  --r-sm: 8px;
-  --r-md: 12px;
-  --r-lg: 16px;
-  --r-xl: 20px;
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 18px;
+  --r-xl: 24px;
+  --r-2xl: 30px;
   --r-full: 9999px;
 
   /* 阴影 */
   --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
-  --shadow-md: 0 4px 12px -2px rgba(15, 23, 42, 0.08), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
-  --shadow-lg: 0 12px 32px -8px rgba(15, 23, 42, 0.14), 0 4px 12px -4px rgba(15, 23, 42, 0.06);
-  --shadow-brand: 0 10px 24px -8px rgba(79, 70, 229, 0.45);
+  --shadow-sm: 0 2px 6px -1px rgba(15, 23, 42, 0.07),
+    0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 8px 20px -6px rgba(49, 46, 129, 0.16),
+    0 2px 6px -2px rgba(15, 23, 42, 0.05);
+  --shadow-lg: 0 20px 44px -14px rgba(49, 46, 129, 0.28),
+    0 6px 14px -6px rgba(15, 23, 42, 0.06);
+  --shadow-brand: 0 16px 34px -14px rgba(99, 102, 241, 0.85),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
 
   --header-h: 64px;
 }
@@ -68,39 +82,25 @@ body {
     "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
     "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", Roboto, sans-serif;
   color: var(--ink-900);
-  background: var(--ink-50);
+  /* 与场景底部山脚同色，避免固定背景在超长页面/整页截图时露底 */
+  background: #b9b4fb;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   line-height: 1.6;
 }
 
-/* 统一焦点样式 */
 :focus-visible {
   outline: 2px solid var(--brand-500);
   outline-offset: 2px;
 }
 
-/* ---------------- 应用背景：柔和渐变 + 点阵 ---------------- */
+/* ---------------- 应用背景：场景图层 + 内容层 ---------------- */
 .app-bg {
   position: relative;
   min-height: 100vh;
-  background:
-    radial-gradient(1100px 520px at 12% -10%, rgba(99, 102, 241, 0.16), transparent 60%),
-    radial-gradient(900px 480px at 92% 0%, rgba(139, 92, 246, 0.14), transparent 55%),
-    radial-gradient(700px 420px at 50% 110%, rgba(14, 165, 233, 0.08), transparent 60%),
-    linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
-}
-
-.app-bg::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  background-image: radial-gradient(rgba(15, 23, 42, 0.055) 1px, transparent 1px);
-  background-size: 22px 22px;
-  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.7), transparent 70%);
-  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.7), transparent 70%);
-  z-index: 0;
+  isolation: isolate;
+  /* 渐变终点与场景底部山脚同色，保证固定背景未覆盖的区域无缝衔接 */
+  background: linear-gradient(180deg, #cfe2ff 0%, #e9e8ff 50%, #b9b4fb 100%);
 }
 
 .app-bg > * {
@@ -108,17 +108,79 @@ body {
   z-index: 1;
 }
 
+/* 层叠玻璃面板：位于内容卡片后方，营造纵深 */
+.glass-stack {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.glass-panel {
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  width: min(940px, 92vw);
+  height: min(600px, 62vh);
+  border-radius: var(--r-2xl);
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.42),
+    rgba(255, 255, 255, 0.1)
+  );
+  border: 1px solid rgba(255, 255, 255, 0.62);
+  box-shadow: 0 30px 80px -44px rgba(49, 46, 129, 0.35);
+}
+
+.glass-panel-1 {
+  transform: translate(-51%, -48%) rotate(-5deg);
+  opacity: 0.62;
+}
+
+.glass-panel-2 {
+  transform: translate(-49%, -52%) rotate(3.5deg);
+  opacity: 0.42;
+}
+
+/* 右下角品牌水印 */
+.brand-watermark {
+  position: fixed;
+  right: 30px;
+  bottom: 20px;
+  z-index: 1;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: rgba(99, 102, 241, 0.3);
+  pointer-events: none;
+  user-select: none;
+}
+
+@media (max-width: 900px) {
+  .glass-panel {
+    height: min(560px, 76vh);
+  }
+
+  .brand-watermark {
+    font-size: 12px;
+    right: 16px;
+    bottom: 12px;
+  }
+}
+
 /* ---------------- 版心 ---------------- */
 .page {
   max-width: 1180px;
   margin: 0 auto;
-  padding: 28px 20px 72px;
+  padding: 30px 20px 84px;
 }
 
 .page-narrow {
-  max-width: 880px;
+  max-width: 900px;
   margin: 0 auto;
-  padding: 28px 20px 72px;
+  padding: 30px 20px 84px;
 }
 
 /* ---------------- 页头 ---------------- */
@@ -133,34 +195,42 @@ body {
 
 .page-title {
   margin: 0;
-  font-size: 26px;
-  font-weight: 700;
+  font-size: 30px;
+  font-weight: 800;
   letter-spacing: -0.02em;
   color: var(--ink-900);
 }
 
 .page-sub {
-  margin: 6px 0 0;
+  margin: 8px 0 0;
   font-size: 14px;
-  color: var(--ink-500);
+  color: #475569;
 }
 
-/* ---------------- 卡片 ---------------- */
+/* ---------------- 毛玻璃卡片 ---------------- */
 .surface {
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(226, 232, 240, 0.9);
+  position: relative;
+  background: linear-gradient(
+    180deg,
+    var(--glass-strong) 0%,
+    var(--glass) 100%
+  );
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  border: 1px solid var(--glass-border);
   border-radius: var(--r-xl);
-  box-shadow: var(--shadow-sm);
+  box-shadow:
+    var(--glass-shadow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
 
 .surface-pad {
-  padding: 24px;
+  padding: 26px;
 }
 
 @media (min-width: 768px) {
   .surface-pad {
-    padding: 28px;
+    padding: 32px 34px;
   }
 }
 
@@ -170,17 +240,33 @@ body {
   gap: 10px;
   margin: 0 0 18px;
   font-size: 17px;
-  font-weight: 650;
+  font-weight: 700;
   color: var(--ink-900);
 }
 
-/* 卡片内的小节标题 */
+/* 表单字段标题：加粗 + 可选图标 */
 .field-label {
-  display: block;
-  margin-bottom: 8px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--ink-700);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ink-800);
+}
+
+.field-label > svg {
+  color: var(--ink-500);
+}
+
+/* 字段下方的说明文字 */
+.field-hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  font-size: 12.5px;
+  color: var(--ink-500);
 }
 
 /* ---------------- 徽标 / 胶囊 ---------------- */
@@ -188,72 +274,74 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 3px 10px;
+  padding: 5px 12px;
   border-radius: var(--r-full);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 600;
   line-height: 1.5;
   white-space: nowrap;
 }
 
 .badge-brand {
-  background: var(--brand-50);
+  background: rgba(255, 255, 255, 0.88);
   color: var(--brand-700);
-  box-shadow: inset 0 0 0 1px rgba(99, 102, 241, 0.18);
+  box-shadow:
+    inset 0 0 0 1px rgba(165, 180, 252, 0.75),
+    0 6px 14px -8px rgba(79, 70, 229, 0.55);
 }
 
 .badge-ok {
-  background: var(--ok-50);
+  background: rgba(236, 253, 245, 0.9);
   color: #047857;
-  box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.22);
+  box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.28);
 }
 
 .badge-warn {
-  background: var(--warn-50);
+  background: rgba(255, 251, 235, 0.92);
   color: #b45309;
-  box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.25);
+  box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.3);
 }
 
 .badge-danger {
-  background: var(--danger-50);
+  background: rgba(254, 242, 242, 0.92);
   color: #b91c1c;
-  box-shadow: inset 0 0 0 1px rgba(239, 68, 68, 0.22);
+  box-shadow: inset 0 0 0 1px rgba(239, 68, 68, 0.28);
 }
 
 .badge-info {
-  background: var(--info-50);
+  background: rgba(240, 249, 255, 0.92);
   color: #0369a1;
-  box-shadow: inset 0 0 0 1px rgba(14, 165, 233, 0.22);
+  box-shadow: inset 0 0 0 1px rgba(14, 165, 233, 0.28);
 }
 
 .badge-neutral {
-  background: var(--ink-100);
+  background: rgba(255, 255, 255, 0.85);
   color: var(--ink-700);
-  box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.25);
+  box-shadow: inset 0 0 0 1px rgba(203, 213, 225, 0.9);
 }
 
 .badge-violet {
-  background: #f5f3ff;
+  background: rgba(245, 243, 255, 0.92);
   color: #6d28d9;
-  box-shadow: inset 0 0 0 1px rgba(139, 92, 246, 0.25);
+  box-shadow: inset 0 0 0 1px rgba(139, 92, 246, 0.3);
 }
 
 .badge-teal {
-  background: #f0fdfa;
+  background: rgba(240, 253, 250, 0.92);
   color: #0f766e;
-  box-shadow: inset 0 0 0 1px rgba(20, 184, 166, 0.28);
+  box-shadow: inset 0 0 0 1px rgba(20, 184, 166, 0.32);
 }
 
 .badge-cyan {
-  background: #ecfeff;
+  background: rgba(236, 254, 255, 0.92);
   color: #0e7490;
-  box-shadow: inset 0 0 0 1px rgba(6, 182, 212, 0.28);
+  box-shadow: inset 0 0 0 1px rgba(6, 182, 212, 0.32);
 }
 
 .badge-pink {
-  background: #fdf2f8;
+  background: rgba(253, 242, 248, 0.92);
   color: #be185d;
-  box-shadow: inset 0 0 0 1px rgba(236, 72, 153, 0.25);
+  box-shadow: inset 0 0 0 1px rgba(236, 72, 153, 0.3);
 }
 
 /* ---------------- 提示条 ---------------- */
@@ -261,10 +349,12 @@ body {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 14px 16px;
+  padding: 14px 18px;
   border-radius: var(--r-lg);
   font-size: 14px;
   line-height: 1.6;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 }
 
 /* 多行内容（标题 + 正文）时图标与首行对齐 */
@@ -289,21 +379,33 @@ body {
 }
 
 .notice-warn {
-  background: linear-gradient(180deg, #fffbeb, #fef3c7);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 251, 235, 0.92),
+    rgba(254, 243, 199, 0.86)
+  );
   color: #92400e;
-  box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.3);
+  box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.32);
 }
 
 .notice-danger {
-  background: linear-gradient(180deg, #fef2f2, #fee2e2);
+  background: linear-gradient(
+    180deg,
+    rgba(254, 242, 242, 0.94),
+    rgba(254, 226, 226, 0.88)
+  );
   color: #991b1b;
-  box-shadow: inset 0 0 0 1px rgba(239, 68, 68, 0.28);
+  box-shadow: inset 0 0 0 1px rgba(239, 68, 68, 0.3);
 }
 
 .notice-info {
-  background: linear-gradient(180deg, #f0f9ff, #e0f2fe);
+  background: linear-gradient(
+    180deg,
+    rgba(240, 249, 255, 0.94),
+    rgba(224, 242, 254, 0.88)
+  );
   color: #075985;
-  box-shadow: inset 0 0 0 1px rgba(14, 165, 233, 0.25);
+  box-shadow: inset 0 0 0 1px rgba(14, 165, 233, 0.28);
 }
 
 /* ---------------- 按钮 ---------------- */
@@ -314,11 +416,11 @@ body {
   gap: 8px;
   border: 0;
   border-radius: var(--r-md);
-  font-weight: 600;
+  font-weight: 650;
   cursor: pointer;
   transition:
-    transform 0.15s ease,
-    box-shadow 0.2s ease,
+    transform 0.16s ease,
+    box-shadow 0.22s ease,
     background-color 0.2s ease,
     color 0.2s ease,
     border-color 0.2s ease,
@@ -327,39 +429,42 @@ body {
 }
 
 .btn:disabled {
-  opacity: 0.55;
+  opacity: 0.5;
   cursor: not-allowed;
   transform: none !important;
   box-shadow: none !important;
 }
 
 .btn-sm {
-  height: 34px;
+  height: 36px;
   padding: 0 14px;
   font-size: 13px;
+  border-radius: var(--r-sm);
 }
 
 .btn-md {
-  height: 40px;
+  height: 42px;
   padding: 0 18px;
   font-size: 14px;
 }
 
 .btn-lg {
-  height: 48px;
-  padding: 0 26px;
-  font-size: 15px;
+  height: 52px;
+  padding: 0 34px;
+  font-size: 15.5px;
 }
 
 .btn-primary {
   color: #fff;
-  background: linear-gradient(135deg, var(--brand-600), var(--accent-600));
+  background: linear-gradient(135deg, #6366f1 0%, #7c3aed 100%);
   box-shadow: var(--shadow-brand);
 }
 
 .btn-primary:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow: 0 14px 28px -10px rgba(79, 70, 229, 0.6);
+  box-shadow:
+    0 20px 40px -14px rgba(99, 102, 241, 0.95),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32);
 }
 
 .btn-primary:active:not(:disabled) {
@@ -368,23 +473,27 @@ body {
 
 .btn-secondary {
   color: var(--ink-700);
-  background: #fff;
-  box-shadow: inset 0 0 0 1px var(--ink-200), var(--shadow-xs);
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow:
+    inset 0 0 0 1px rgba(203, 213, 225, 0.95),
+    var(--shadow-xs);
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background: var(--ink-50);
-  box-shadow: inset 0 0 0 1px var(--ink-300), var(--shadow-xs);
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 1px var(--ink-300),
+    var(--shadow-sm);
 }
 
 .btn-outline {
   color: var(--brand-700);
-  background: transparent;
+  background: rgba(255, 255, 255, 0.7);
   box-shadow: inset 0 0 0 1.5px var(--brand-300);
 }
 
 .btn-outline:hover:not(:disabled) {
-  background: var(--brand-50);
+  background: #fff;
 }
 
 .btn-ghost {
@@ -393,13 +502,13 @@ body {
 }
 
 .btn-ghost:hover:not(:disabled) {
-  background: var(--ink-100);
+  background: rgba(255, 255, 255, 0.7);
 }
 
 .btn-danger {
   color: #fff;
-  background: linear-gradient(135deg, #ef4444, #dc2626);
-  box-shadow: 0 10px 22px -10px rgba(220, 38, 38, 0.6);
+  background: linear-gradient(135deg, #f43f5e, #dc2626);
+  box-shadow: 0 16px 30px -14px rgba(220, 38, 38, 0.8);
 }
 
 .btn-danger:hover:not(:disabled) {
@@ -409,12 +518,12 @@ body {
 /* ---------------- 表单控件 ---------------- */
 .control {
   width: 100%;
-  height: 42px;
-  padding: 0 14px;
+  height: 46px;
+  padding: 0 15px;
   font-size: 14px;
   color: var(--ink-900);
-  background: #fff;
-  border: 1px solid var(--ink-200);
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(203, 213, 225, 0.95);
   border-radius: var(--r-md);
   outline: none;
   transition:
@@ -432,12 +541,13 @@ body {
 }
 
 .control:focus {
+  background: #fff;
   border-color: var(--brand-500);
-  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.14);
+  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.16);
 }
 
 .control:disabled {
-  background: var(--ink-50);
+  background: rgba(248, 250, 252, 0.8);
   color: var(--ink-400);
   cursor: not-allowed;
 }
@@ -448,22 +558,23 @@ body {
 
 .control-error:focus {
   border-color: var(--danger-500);
-  box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.14);
+  box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.16);
 }
 
 textarea.control {
   height: auto;
-  padding: 12px 14px;
-  line-height: 1.65;
+  padding: 14px 15px;
+  line-height: 1.7;
+  border-radius: var(--r-lg);
   resize: vertical;
 }
 
 select.control {
   appearance: none;
-  padding-right: 38px;
+  padding-right: 40px;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
-  background-position: right 12px center;
+  background-position: right 14px center;
   cursor: pointer;
 }
 
@@ -475,21 +586,30 @@ select.control {
   align-items: center;
   justify-content: center;
   gap: 10px;
-  padding: 34px 20px;
+  padding: 44px 24px;
   text-align: center;
-  border: 1.5px dashed var(--ink-300);
+  border: 1.5px dashed rgba(129, 140, 248, 0.6);
   border-radius: var(--r-lg);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(248, 250, 252, 0.9));
+  background: linear-gradient(
+    180deg,
+    rgba(238, 242, 255, 0.78),
+    rgba(238, 242, 255, 0.42)
+  );
   transition:
     border-color 0.2s ease,
     background-color 0.2s ease,
-    transform 0.2s ease;
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .dropzone:hover {
-  border-color: var(--brand-400);
-  background: linear-gradient(180deg, #fff, var(--brand-50));
+  border-color: var(--brand-500);
+  background: linear-gradient(
+    180deg,
+    rgba(224, 231, 255, 0.9),
+    rgba(238, 242, 255, 0.6)
+  );
+  box-shadow: 0 14px 30px -18px rgba(79, 70, 229, 0.6);
 }
 
 .dropzone-disabled {
@@ -498,19 +618,37 @@ select.control {
 }
 
 .dropzone-disabled:hover {
-  border-color: var(--ink-300);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(248, 250, 252, 0.9));
+  border-color: rgba(129, 140, 248, 0.6);
+  background: linear-gradient(
+    180deg,
+    rgba(238, 242, 255, 0.78),
+    rgba(238, 242, 255, 0.42)
+  );
+  box-shadow: none;
 }
 
 .dropzone-icon {
   display: grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
-  border-radius: 16px;
+  width: 58px;
+  height: 58px;
+  border-radius: 18px;
   color: var(--brand-600);
-  background: var(--brand-50);
-  box-shadow: inset 0 0 0 1px rgba(99, 102, 241, 0.16);
+  background: #fff;
+  box-shadow:
+    0 12px 26px -14px rgba(79, 70, 229, 0.7),
+    inset 0 0 0 1px rgba(199, 210, 254, 0.95);
+}
+
+.dropzone-title {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--ink-900);
+}
+
+.dropzone-hint {
+  font-size: 12.5px;
+  color: var(--ink-500);
 }
 
 /* ---------------- 统计卡 ---------------- */
@@ -520,9 +658,15 @@ select.control {
   gap: 6px;
   padding: 18px 20px;
   border-radius: var(--r-lg);
-  background: #fff;
-  border: 1px solid rgba(226, 232, 240, 0.9);
-  box-shadow: var(--shadow-xs);
+  background: linear-gradient(
+    180deg,
+    var(--glass-strong),
+    var(--glass)
+  );
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: var(--shadow-sm);
 }
 
 .stat-label {
@@ -551,7 +695,7 @@ select.control {
   height: 10px;
   overflow: hidden;
   border-radius: var(--r-full);
-  background: var(--ink-100);
+  background: rgba(226, 232, 240, 0.8);
 }
 
 .meter > span {
@@ -595,8 +739,10 @@ select.control {
   height: 68px;
   border-radius: 22px;
   color: var(--brand-500);
-  background: var(--brand-50);
-  box-shadow: inset 0 0 0 1px rgba(99, 102, 241, 0.14);
+  background: #fff;
+  box-shadow:
+    0 14px 30px -16px rgba(79, 70, 229, 0.65),
+    inset 0 0 0 1px rgba(199, 210, 254, 0.9);
 }
 
 /* ---------------- 骨架屏 ---------------- */
@@ -611,7 +757,12 @@ select.control {
 
 .skeleton {
   border-radius: var(--r-md);
-  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 37%, #f1f5f9 63%);
+  background: linear-gradient(
+    90deg,
+    rgba(241, 245, 249, 0.9) 25%,
+    rgba(226, 232, 240, 0.9) 37%,
+    rgba(241, 245, 249, 0.9) 63%
+  );
   background-size: 200% 100%;
   animation: shimmer 1.4s ease-in-out infinite;
 }
@@ -628,7 +779,12 @@ img[src^="data:image/svg+xml"] {
 
 .divider {
   height: 1px;
-  background: linear-gradient(90deg, transparent, var(--ink-200), transparent);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(203, 213, 225, 0.9),
+    transparent
+  );
 }
 
 .kbd {

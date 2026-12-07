@@ -2,10 +2,13 @@
 import { computed } from "vue";
 import { useRoute } from "vue-router";
 import AppNav from "./components/AppNav.vue";
+import SceneBackground from "./components/ui/SceneBackground.vue";
 
 /**
  * 应用外壳：
- * - AppNav 全局常驻（不随路由重建），这样菜单高亮指示器才能在页面切换时平滑滑动
+ * - SceneBackground：天空云山场景背景（最底层装饰）
+ * - glass-stack：层叠玻璃面板，位于内容卡片后方营造纵深
+ * - AppNav 全局常驻（不随路由重建），菜单高亮指示器才能在页面切换时平滑滑动
  * - router-view 外层包 Transition，实现页面切换的淡入 + 轻微位移过渡
  */
 const route = useRoute();
@@ -18,6 +21,13 @@ const historyMatch = computed(() =>
 
 <template>
   <div id="app" class="app-bg">
+    <SceneBackground />
+
+    <div class="glass-stack" aria-hidden="true">
+      <span class="glass-panel glass-panel-1" />
+      <span class="glass-panel glass-panel-2" />
+    </div>
+
     <AppNav :history-match="historyMatch" />
 
     <router-view v-slot="{ Component, route: currentRoute }">
@@ -25,6 +35,8 @@ const historyMatch = computed(() =>
         <component :is="Component" :key="currentRoute.path" />
       </Transition>
     </router-view>
+
+    <div class="brand-watermark" aria-hidden="true">AI Product Studio</div>
   </div>
 </template>
 

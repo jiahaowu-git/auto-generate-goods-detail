@@ -280,10 +280,10 @@ function handleCloseQueueWarning() {
                 <span class="dropzone-icon">
                   <AppIcon name="image-plus" :size="24" />
                 </span>
-                <span class="text-sm font-semibold text-slate-700"
+                <span class="dropzone-title"
                   >点击上传图片</span
                 >
-                <span class="text-xs text-slate-400">
+                <span class="dropzone-hint">
                   支持 JPG、PNG 格式，可一次多选
                 </span>
               </label>
@@ -327,7 +327,7 @@ function handleCloseQueueWarning() {
 
           <!-- 用户提示词 -->
           <div>
-            <label class="field-label">用户提示词</label>
+            <label class="field-label"><AppIcon name="wand" :size="16" />用户提示词</label>
             <textarea
               v-model="formData.prompt"
               rows="4"
@@ -338,7 +338,7 @@ function handleCloseQueueWarning() {
 
           <!-- 图像比例 -->
           <div>
-            <label class="field-label">图像比例</label>
+            <label class="field-label"><AppIcon name="ratio" :size="16" />图像比例</label>
             <select v-model="formData.imageRatio" class="control">
               <option
                 v-for="option in imageRatioOptions"

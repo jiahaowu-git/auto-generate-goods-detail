@@ -665,14 +665,14 @@ async function tryRecoverPartialResults(taskResult) {
 
           <template v-if="isImageEditTask">
             <div v-if="history.editContent" class="field-block mb-6">
-              <label class="field-label">修改内容</label>
+              <label class="field-label"><AppIcon name="brush" :size="16" />修改内容</label>
               <p class="text-slate-800 leading-relaxed">
                 {{ history.editContent }}
               </p>
             </div>
 
             <div v-if="history.imageUrls && history.imageUrls.length > 0">
-              <label class="field-label">原图</label>
+              <label class="field-label"><AppIcon name="image" :size="16" />原图</label>
               <div class="flex gap-3 flex-wrap">
                 <img
                   v-for="(url, index) in history.imageUrls"
@@ -692,7 +692,7 @@ async function tryRecoverPartialResults(taskResult) {
                 class="field-block flex flex-col"
                 style="min-height: 150px"
               >
-                <label class="field-label">用户提示词</label>
+                <label class="field-label"><AppIcon name="wand" :size="16" />用户提示词</label>
                 <p
                   :data-field-key="'sig-prompt'"
                   :class="[
@@ -717,7 +717,7 @@ async function tryRecoverPartialResults(taskResult) {
                 class="field-block flex flex-col"
                 style="min-height: 150px"
               >
-                <label class="field-label">图像比例</label>
+                <label class="field-label"><AppIcon name="ratio" :size="16" />图像比例</label>
                 <p
                   :data-field-key="'sig-ratio'"
                   :class="[
@@ -742,7 +742,7 @@ async function tryRecoverPartialResults(taskResult) {
                 class="field-block flex flex-col"
                 style="min-height: 150px"
               >
-                <label class="field-label">上传图片数量</label>
+                <label class="field-label"><AppIcon name="hash" :size="16" />上传图片数量</label>
                 <p
                   :data-field-key="'sig-count'"
                   :class="[
@@ -771,7 +771,7 @@ async function tryRecoverPartialResults(taskResult) {
             </div>
 
             <div v-if="history.imageUrls && history.imageUrls.length > 0">
-              <label class="field-label">参考图片</label>
+              <label class="field-label"><AppIcon name="images" :size="16" />参考图片</label>
               <div class="flex gap-3 flex-wrap">
                 <img
                   v-for="(url, index) in history.imageUrls"
@@ -785,14 +785,14 @@ async function tryRecoverPartialResults(taskResult) {
           </template>
           <template v-else-if="isBackgroundRemovalTask">
             <div v-if="history.prompt" class="field-block mb-6">
-              <label class="field-label">主体/产品 (英文)</label>
+              <label class="field-label"><AppIcon name="target" :size="16" />主体/产品 (英文)</label>
               <p class="text-slate-800 leading-relaxed">
                 {{ history.prompt }}
               </p>
             </div>
 
             <div v-if="history.imageUrls && history.imageUrls.length > 0">
-              <label class="field-label">原图</label>
+              <label class="field-label"><AppIcon name="image" :size="16" />原图</label>
               <div class="flex gap-3 flex-wrap">
                 <img
                   v-for="(url, index) in history.imageUrls"
@@ -807,37 +807,37 @@ async function tryRecoverPartialResults(taskResult) {
           <template v-else>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
               <div class="field-block">
-                <label class="field-label">品牌名称</label>
+                <label class="field-label"><AppIcon name="star" :size="16" />品牌名称</label>
                 <p class="text-slate-800 font-medium">
                   {{ history.brand_name || "-" }}
                 </p>
               </div>
               <div class="field-block">
-                <label class="field-label">目标人群</label>
+                <label class="field-label"><AppIcon name="users" :size="16" />目标人群</label>
                 <p class="text-slate-800 font-medium">
                   {{ history.target_audience || "-" }}
                 </p>
               </div>
               <div class="field-block">
-                <label class="field-label">详情页主题</label>
+                <label class="field-label"><AppIcon name="palette" :size="16" />详情页主题</label>
                 <p class="text-slate-800 font-medium">
                   {{ history.theme || "-" }}
                 </p>
               </div>
               <div class="field-block">
-                <label class="field-label">视觉风格</label>
+                <label class="field-label"><AppIcon name="droplet" :size="16" />视觉风格</label>
                 <p class="text-slate-800 font-medium">
                   {{ history.visual_style || "-" }}
                 </p>
               </div>
               <div class="field-block">
-                <label class="field-label">图片比例</label>
+                <label class="field-label"><AppIcon name="ratio" :size="16" />图片比例</label>
                 <p class="text-slate-800 font-medium">
                   {{ history.image_ratio || "-" }}
                 </p>
               </div>
               <div class="field-block">
-                <label class="field-label">图片数量</label>
+                <label class="field-label"><AppIcon name="hash" :size="16" />图片数量</label>
                 <p class="text-slate-800 font-medium">
                   {{ history.image_num || "-" }}
                 </p>
@@ -845,7 +845,7 @@ async function tryRecoverPartialResults(taskResult) {
             </div>
 
             <div v-if="history.goods_features" class="field-block mb-6">
-              <label class="field-label">产品卖点</label>
+              <label class="field-label"><AppIcon name="zap" :size="16" />产品卖点</label>
               <p class="text-slate-800 leading-relaxed">
                 {{ history.goods_features }}
               </p>

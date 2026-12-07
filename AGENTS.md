@@ -115,7 +115,7 @@ git push
 ```
 fix(edit-image): 将任务提交节点 ID 由 37 改为 42
 feat(generate-view): 新增节点 57-64 的字段校验
-docs(readme): 更新 v0.3.2 工作流节点说明
+docs(readme): 更新 v0.4.0 工作流节点说明
 ```
 
 中文 / 英文均可，但一个仓库内保持一致（当前仓库中文为主）。

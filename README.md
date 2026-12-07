@@ -258,7 +258,19 @@ A: Pinia store 监听 ref 变化自动写入 localStorage。修改后刷新页�
 **Q: 如何清空历史记录？**
 A: 历史列表页右上角"清空全部"按钮，或在浏览器 DevTools → Application → IndexedDB → `auto-generate-goods-detail` → `tasks` 中手动清空。
 
+## 更新记录
+
+### v0.4.0
+
+- **UI 全面重设计**：天空云山场景背景 + 毛玻璃卡片 + 层叠玻璃面板 + 品牌水印；设计系统统一到 `src/styles/common.css` 的语义类
+- **场景背景滚动视差**：天空 / 云 / 远山 / 中山 / 近山 5 个图层按远近位移，开启系统「减少动态效果」时自动关闭
+- **导航与页面过渡**：菜单高亮指示器在菜单项之间平滑滑动；页面切换淡入 + 轻微位移
+- **图标体系**：新增 `AppIcon`（内联 SVG，离线可用）与 `AppLogo`，替换 `@iconify/vue` 并**移除该依赖**；圆形图标按钮统一封装为 `BaseIconButton`
+- **历史记录分页**：每页 9 条，含首页 / 上一页 / 页码窗口 / 下一页 / 末页；统计卡片与任务类型分布始终基于全部记录
+- **再次生成回填**：历史详情页「再次生成」跳转到对应生成页并自动回填全部原始输入（提示词 / 修改内容 / 产品信息 / 比例 / 数量 / 已上传图片）
+- **细节修复**：提示条图标与文字垂直对齐、加载图标旋转动效、历史图片链接失效时的占位兜底
+
 ## 作者与许可
 
 - 作者：jiahaowu-git（[GitHub](https://github.com/jiahaowu-git)）
-- 版本：见 [package.json](package.json) `version` 字段
+- 当前版本：`0.4.0`（见 [package.json](package.json) `version` 字段）

@@ -84,7 +84,7 @@ auto-generate-goods-detail/
 ├── public/                     # 静态资源（favicon、logo）
 ├── src/
 │   ├── components/             # 通用组件
-│   │   ├── ui/                 # 基础 UI 组件（BaseButton / BaseInput / BaseRadio / BaseCard）
+│   │   ├── ui/                 # 基础 UI 组件（BaseButton / BaseInput / BaseRadio / BaseCard / AppIcon / AppLogo / imgFallback）
 │   │   ├── AppNav.vue          # 顶部导航栏公共组件（吸顶 + 路由高亮）
 │   │   ├── ConfirmModal.vue    # 通用确认/提示弹窗
 │   │   └── LoadingOverlay.vue  # 全局加载遮罩
@@ -100,7 +100,7 @@ auto-generate-goods-detail/
 │   ├── stores/
 │   │   └── settings.js         # 配置（localStorage，含 rh_id 站点选择）+ 历史（IndexedDB）
 │   ├── styles/
-│   │   └── common.css          # 全局样式
+│   │   └── common.css          # 设计系统：设计令牌 + 全局样式 + 语义化组件类
 │   ├── views/                  # 页面组件
 │   │   ├── GenerateView.vue            # 详情页生成
 │   │   ├── GenerateWithoutTextView.vue # 无文字详情页生成
@@ -230,6 +230,9 @@ auto-generate-goods-detail/
 - **统一提示**：业务中**禁止**使用浏览器原生 `alert` / `confirm`；必须使用 `ConfirmModal`（确认/询问）或 `useAlertModal` composable（信息提示），见 `src/composables/useAlertModal.js` 与 `src/components/ConfirmModal.vue`
 - 顶部导航栏：所有页面统一引用 `<AppNav />` 组件（`src/components/AppNav.vue`），**禁止**在 view 中复制导航栏代码。子路由（如 `/history/:taskId`）需传 `history-match="includes"` 才能让"历史记录"保持高亮
 - 基础 UI 组件：所有页面统一使用 `src/components/ui/` 下的 `BaseButton` / `BaseInput` / `BaseRadio` / `BaseCard`。**禁止**在 view 中散写 `<button>` / `<input class="...">` / 自制 radio 等，已有的旧实现应渐进迁移
+- **设计系统**：颜色 / 圆角 / 阴影 / 动效统一走 `src/styles/common.css` 的 CSS 变量与语义化 class（`.page` / `.surface` / `.control` / `.btn` / `.badge` / `.notice` / `.dropzone` / `.stat` / `.meter` / `.empty` 等），视图层优先用语义 class，避免散写长串原子类
+- **图标**：统一使用 `<AppIcon name="xxx" :size="18" />`（内联 SVG，离线可用，见 `src/components/ui/AppIcon.vue`），**禁止**再引入 `@iconify/vue` 等联网图标库；品牌标识用 `<AppLogo />`
+- **图片兜底**：渲染外部图片（历史记录的上传图 / 结果图）时统一加 `@error="handleImageError"`（见 `src/components/ui/imgFallback.js`），避免链接失效出现破图图标
 - API 基址：所有 HTTP 请求必须通过 `useSettingsStore().getCurrentBaseUrl()` 获取当前 base_url，**禁止**在 service 文件中再定义 `const BASE_URL = ...` 常量。这样用户切换站点后所有调用立即跟随
 - **历史详情失败恢复**：当主任务 `status === "FAILED"` 但 `taskUsageList` 中存在 `SUCCESS` 的子任务时，详情页会自动遍历子任务尝试恢复部分结果图（不替换 FAILED 状态，仅追加图片）。三条 FAILED 入口路径（`onMounted` 进入详情页 / 轮询中状态变更 / 轮询中 API 抛出 `apiCode` 业务错误）均已覆盖恢复逻辑
 

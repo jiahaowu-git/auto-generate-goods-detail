@@ -1,5 +1,7 @@
 <script setup>
 import { useRoute } from "vue-router";
+import AppLogo from "./ui/AppLogo.vue";
+import AppIcon from "./ui/AppIcon.vue";
 
 /**
  * 应用顶部导航栏公共组件（始终吸顶）。
@@ -22,14 +24,14 @@ const props = defineProps({
 const route = useRoute();
 
 const links = [
-  { to: "/", label: "生成详情页" },
-  { to: "/generate-without-text", label: "生成详情页-无字" },
-  { to: "/single-image-generate", label: "单图生成" },
-  { to: "/edit-image", label: "单图编辑" },
-  { to: "/multi-image-edit", label: "多图编辑" },
-  { to: "/background-removal", label: "移除背景" },
-  { to: "/history", label: "历史记录" },
-  { to: "/settings", label: "设置" },
+  { to: "/", label: "生成详情页", icon: "layers" },
+  { to: "/generate-without-text", label: "生成详情页-无字", icon: "file-text" },
+  { to: "/single-image-generate", label: "单图生成", icon: "sparkles" },
+  { to: "/edit-image", label: "单图编辑", icon: "brush" },
+  { to: "/multi-image-edit", label: "多图编辑", icon: "images" },
+  { to: "/background-removal", label: "移除背景", icon: "eraser" },
+  { to: "/history", label: "历史记录", icon: "history" },
+  { to: "/settings", label: "设置", icon: "settings" },
 ];
 
 function isActive(to) {
@@ -41,25 +43,133 @@ function isActive(to) {
 </script>
 
 <template>
-  <header class="bg-white border-b border-gray-200 shadow-md sticky top-0 z-10">
-    <nav
-      class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center gap-3 flex-wrap"
-    >
-      <h1 class="text-2xl font-bold text-indigo-600">自动生成产品详情页</h1>
-      <div class="flex gap-2 bg-gray-100 p-1 rounded-full flex-wrap">
+  <header class="app-nav">
+    <div class="app-nav-inner">
+      <router-link to="/" class="brand">
+        <AppLogo :size="34" />
+        <span class="brand-text">
+          <strong>自动生成产品详情页</strong>
+          <small>AI Product Studio</small>
+        </span>
+      </router-link>
+
+      <nav class="nav-links">
         <router-link
           v-for="link in links"
           :key="link.to"
           :to="link.to"
-          class="px-5 py-2 rounded-full text-sm font-medium transition-all duration-200"
-          :class="{
-            'bg-indigo-600 text-white shadow-md': isActive(link.to),
-            'text-gray-600 hover:bg-white hover:shadow-sm': !isActive(link.to),
-          }"
+          class="nav-link"
+          :class="{ 'nav-link-active': isActive(link.to) }"
         >
-          {{ link.label }}
+          <AppIcon :name="link.icon" :size="16" />
+          <span>{{ link.label }}</span>
         </router-link>
-      </div>
-    </nav>
+      </nav>
+    </div>
   </header>
 </template>
+
+<style scoped>
+.app-nav {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: saturate(180%) blur(14px);
+  border-bottom: 1px solid rgba(226, 232, 240, 0.85);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.app-nav-inner {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 12px 20px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: inherit;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.brand-text strong {
+  font-size: 15.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #0f172a;
+}
+
+.brand-text small {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  padding: 4px;
+  border-radius: 9999px;
+  background: rgba(241, 245, 249, 0.9);
+  box-shadow: inset 0 0 0 1px rgba(226, 232, 240, 0.9);
+  flex-wrap: wrap;
+}
+
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 9999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #475569;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    color 0.18s ease,
+    background-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.nav-link:hover {
+  color: #1e293b;
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.nav-link-active,
+.nav-link-active:hover {
+  color: #fff;
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  box-shadow: 0 6px 14px -6px rgba(79, 70, 229, 0.65);
+}
+
+@media (max-width: 900px) {
+  .nav-links {
+    margin-left: 0;
+    width: 100%;
+    border-radius: 16px;
+    justify-content: flex-start;
+  }
+
+  .brand-text small {
+    display: none;
+  }
+}
+</style>

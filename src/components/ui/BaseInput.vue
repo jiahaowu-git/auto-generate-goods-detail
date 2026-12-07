@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed } from "vue";
-import { Icon } from "@iconify/vue";
+import AppIcon from "./AppIcon.vue";
 
 const props = defineProps({
   modelValue: {
@@ -49,9 +49,7 @@ function togglePasswordVisibility() {
 
 <template>
   <div class="w-full">
-    <label v-if="label" class="block text-sm font-medium text-gray-700 mb-2">
-      {{ label }}
-    </label>
+    <label v-if="label" class="field-label">{{ label }}</label>
     <div class="relative">
       <input
         :type="actualType"
@@ -60,15 +58,9 @@ function togglePasswordVisibility() {
         :disabled="disabled"
         @input="$emit('update:modelValue', $event.target.value)"
         :class="[
-          'w-full px-4 py-2.5 rounded-lg border transition-all duration-200 outline-none',
-          {
-            'border-gray-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200':
-              !error,
-            'border-red-500 focus:border-red-500 focus:ring-2 focus:ring-red-200':
-              error,
-            'bg-gray-50 cursor-not-allowed opacity-50': disabled,
-          },
-          supportsPasswordToggle ? 'pr-10' : '',
+          'control',
+          { 'control-error': error },
+          supportsPasswordToggle ? 'pr-11' : '',
         ]"
       />
       <button
@@ -77,15 +69,12 @@ function togglePasswordVisibility() {
         @click="togglePasswordVisibility"
         tabindex="-1"
         :aria-label="isPasswordVisible ? '隐藏密码' : '显示密码'"
-        class="absolute right-2 top-1/2 -translate-y-1/2 bg-transparent border-0 p-0 cursor-pointer text-gray-400 hover:text-gray-600 leading-none"
+        class="absolute right-3 top-1/2 -translate-y-1/2 bg-transparent border-0 p-0 cursor-pointer text-slate-400 hover:text-slate-600 leading-none"
       >
-        <Icon
-          :icon="isPasswordVisible ? 'mdi:eye-off' : 'mdi:eye'"
-          class="w-5 h-5"
-        />
+        <AppIcon :name="isPasswordVisible ? 'eye-off' : 'eye'" :size="18" />
       </button>
     </div>
-    <p v-if="error" class="mt-1 text-sm text-red-600">{{ error }}</p>
+    <p v-if="error" class="mt-1.5 text-xs text-red-600">{{ error }}</p>
     <slot name="helper" />
   </div>
 </template>

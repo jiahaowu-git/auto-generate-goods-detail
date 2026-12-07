@@ -1,11 +1,13 @@
 <script setup>
 import { ref, onMounted, onUnmounted, nextTick, computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { Icon } from "@iconify/vue";
 import { useSettingsStore, useHistoryStore } from "../stores/settings";
 import { queryTaskStatus, queryTaskResult } from "../services/runninghub";
 import { useAlertModal } from "../composables/useAlertModal";
 import AppNav from "../components/AppNav.vue";
+import AppIcon from "../components/ui/AppIcon.vue";
+import BaseButton from "../components/ui/BaseButton.vue";
+import { handleImageError } from "../components/ui/imgFallback";
 import ConfirmModal from "../components/ConfirmModal.vue";
 import JSZip from "jszip";
 import { saveAs } from "file-saver";
@@ -38,12 +40,12 @@ const statusText = computed(() => {
 
 const statusColor = computed(() => {
   const colorMap = {
-    QUEUED: "bg-yellow-100 text-yellow-800",
-    RUNNING: "bg-blue-100 text-blue-800",
-    SUCCESS: "bg-green-100 text-green-800",
-    FAILED: "bg-red-100 text-red-800",
+    QUEUED: "badge-warn",
+    RUNNING: "badge-info",
+    SUCCESS: "badge-ok",
+    FAILED: "badge-danger",
   };
-  return colorMap[currentStatus.value] || "bg-gray-100 text-gray-800";
+  return colorMap[currentStatus.value] || "badge-neutral";
 });
 
 const isImageEditTask = computed(() => {
@@ -76,12 +78,12 @@ const taskTypeText = computed(() => {
 });
 
 const taskTypeColor = computed(() => {
-  if (isImageEditTask.value) return "bg-purple-100 text-purple-800";
-  if (isSingleImageGenerateTask.value) return "bg-emerald-100 text-emerald-800";
-  if (isMultiImageEditTask.value) return "bg-teal-100 text-teal-800";
-  if (isGenerateWithoutTextTask.value) return "bg-cyan-100 text-cyan-800";
-  if (isBackgroundRemovalTask.value) return "bg-pink-100 text-pink-800";
-  return "bg-indigo-100 text-indigo-800";
+  if (isImageEditTask.value) return "badge-violet";
+  if (isSingleImageGenerateTask.value) return "badge-ok";
+  if (isMultiImageEditTask.value) return "badge-teal";
+  if (isGenerateWithoutTextTask.value) return "badge-cyan";
+  if (isBackgroundRemovalTask.value) return "badge-pink";
+  return "badge-brand";
 });
 
 const taskTitle = computed(() => {
@@ -537,156 +539,149 @@ async function tryRecoverPartialResults(taskResult) {
 </script>
 
 <template>
-  <div class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+  <div>
     <AppNav history-match="includes" />
 
-    <main class="max-w-6xl mx-auto px-4 py-8">
-      <div class="mb-6 flex items-center justify-between gap-3 flex-wrap">
-        <!-- 左侧按钮组：返回历史记录 -->
-        <div class="flex gap-3">
-          <button
+    <main class="page">
+      <!-- 页头 -->
+      <div class="page-head">
+        <div class="min-w-0">
+          <BaseButton
+            type="button"
             @click="goBack"
-            class="inline-flex items-center gap-2 px-5 py-2.5 bg-white text-gray-700 rounded-full hover:bg-indigo-50 hover:text-indigo-600 transition-colors font-medium"
+            variant="ghost"
+            size="sm"
+            class="mb-3"
           >
-            ← 返回历史记录
-          </button>
+            <AppIcon name="arrow-left" :size="16" />返回历史记录
+          </BaseButton>
+
+          <template v-if="history">
+            <div class="flex flex-wrap items-center gap-2 mb-2">
+              <span :class="['badge', taskTypeColor]">{{ taskTypeText }}</span>
+              <span :class="['badge', statusColor]">{{ statusText }}</span>
+            </div>
+            <h1 class="page-title truncate" :title="taskTitle">
+              {{ taskTitleTruncated }}
+            </h1>
+            <p class="page-sub flex items-center gap-1.5">
+              <AppIcon name="hash" :size="14" />Task ID: {{ history.taskId }}
+            </p>
+          </template>
+          <template v-else>
+            <h1 class="page-title">任务详情</h1>
+            <p class="page-sub">未找到该任务记录</p>
+          </template>
         </div>
 
-        <!-- 右侧按钮组：刷新 / 再次生成 -->
         <div class="flex gap-3">
-          <button
+          <BaseButton
+            type="button"
             @click="refreshTask"
-            class="inline-flex items-center gap-2 px-5 py-2.5 bg-white text-gray-700 rounded-full hover:bg-indigo-50 hover:text-indigo-600 transition-colors font-medium"
+            variant="secondary"
+            size="sm"
           >
-            <Icon icon="mdi:refresh" class="inline w-4 h-4 mr-1 -mt-0.5" />刷新
-          </button>
-          <button
+            <AppIcon name="refresh" :size="16" />刷新
+          </BaseButton>
+          <BaseButton
+            type="button"
             @click="regenerate"
-            class="inline-flex items-center gap-2 px-5 py-2.5 bg-indigo-600 text-white rounded-full hover:bg-indigo-700 transition-colors font-medium"
+            variant="primary"
+            size="sm"
           >
-            <Icon
-              icon="mdi:refresh-circle"
-              class="inline w-4 h-4 mr-1 -mt-0.5"
-            />再次生成
-          </button>
+            <AppIcon name="refresh" :size="16" />再次生成
+          </BaseButton>
         </div>
       </div>
 
-      <div
-        v-if="!history"
-        class="bg-white rounded-xl shadow-lg p-12 text-center"
-      >
-        <div class="text-gray-400 text-6xl mb-4">
-          <Icon icon="mdi:alert-circle-outline" />
+      <!-- 未找到记录 -->
+      <div v-if="!history" class="surface">
+        <div class="empty">
+          <span class="empty-icon">
+            <AppIcon name="alert-circle" :size="30" />
+          </span>
+          <h3 class="text-lg font-semibold text-slate-700">
+            未找到该任务记录
+          </h3>
+          <p class="text-sm text-slate-500">该任务可能已被删除或不存在</p>
+          <BaseButton
+            type="button"
+            @click="goBack"
+            variant="primary"
+            size="md"
+            class="mt-2"
+          >
+            <AppIcon name="arrow-left" :size="16" />返回历史记录
+          </BaseButton>
         </div>
-        <h3 class="text-xl font-semibold text-gray-700 mb-2">
-          未找到该任务记录
-        </h3>
-        <p class="text-gray-500 mb-6">该任务可能已被删除或不存在</p>
-        <button
-          @click="goBack"
-          class="bg-indigo-600 text-white px-6 py-3 rounded-lg hover:bg-indigo-700 transition-colors"
-        >
-          返回历史记录
-        </button>
       </div>
 
       <template v-else>
+        <!-- 任务状态提示（失败且已有失败详情时不再重复展示） -->
         <div
-          class="bg-gradient-to-r from-indigo-500 to-purple-600 rounded-xl shadow-2xl p-8 mb-6 text-white"
+          v-if="!(currentStatus === 'FAILED' && errorMessage)"
+          :class="[
+            'notice mb-6',
+            currentStatus === 'FAILED' ? 'notice-danger' : 'notice-info',
+          ]"
         >
-          <div class="flex items-center justify-between">
-            <div>
-              <div class="flex items-center gap-3 mb-2">
-                <span
-                  :class="[
-                    'px-4 py-1.5 rounded-full text-sm font-semibold',
-                    taskTypeColor,
-                  ]"
-                >
-                  {{ taskTypeText }}
-                </span>
-              </div>
-              <h2 class="text-3xl font-bold mb-2 truncate" :title="taskTitle">
-                {{ taskTitleTruncated }}
-              </h2>
-              <p class="text-white/80 text-sm">Task ID: {{ history.taskId }}</p>
-            </div>
-            <span
-              :class="['px-6 py-3 rounded-full text-lg font-bold', statusColor]"
-            >
-              {{ statusText }}
-            </span>
-          </div>
-
-          <div class="mt-6 bg-white/10 backdrop-blur rounded-lg p-4">
-            <div class="flex items-center gap-3">
-              <div
-                v-if="currentStatus === 'QUEUED' || currentStatus === 'RUNNING'"
-                class="animate-spin w-6 h-6 border-3 border-white border-t-transparent rounded-full"
-              ></div>
-              <div v-else-if="currentStatus === 'SUCCESS'" class="text-2xl">
-                <Icon icon="mdi:check-circle" class="text-green-400" />
-              </div>
-              <div v-else-if="currentStatus === 'FAILED'" class="text-2xl">
-                <Icon icon="mdi:close-circle" class="text-red-400" />
-              </div>
-              <div v-else class="text-2xl">
-                <Icon icon="mdi:progress-clock" />
-              </div>
-              <p class="text-lg">{{ statusMessage }}</p>
-            </div>
-          </div>
+          <AppIcon
+            v-if="currentStatus === 'QUEUED' || currentStatus === 'RUNNING'"
+            name="loader"
+            :size="18"
+            class="animate-spin mt-0.5"
+          />
+          <AppIcon
+            v-else-if="currentStatus === 'SUCCESS'"
+            name="check-circle"
+            :size="18"
+            class="mt-0.5"
+          />
+          <AppIcon
+            v-else-if="currentStatus === 'FAILED'"
+            name="x"
+            :size="18"
+            class="mt-0.5"
+          />
+          <AppIcon v-else name="clock" :size="18" class="mt-0.5" />
+          <p class="font-medium">{{ statusMessage }}</p>
         </div>
 
+        <!-- 失败详情 -->
         <div
           v-if="errorMessage && currentStatus === 'FAILED'"
-          class="bg-red-50 border-2 border-red-300 rounded-xl p-6 mb-6"
+          class="notice notice-danger mb-6"
         >
-          <div class="flex items-center gap-3">
-            <div class="text-red-500 text-3xl">
-              <Icon icon="mdi:close-circle" />
-            </div>
-            <div>
-              <h3 class="font-bold text-red-800 text-lg">任务执行失败</h3>
-              <p class="text-red-600 mt-1">{{ errorMessage }}</p>
-            </div>
+          <AppIcon name="alert-circle" :size="20" class="mt-0.5" />
+          <div>
+            <h3 class="font-bold">任务执行失败</h3>
+            <p class="mt-1">{{ errorMessage }}</p>
           </div>
         </div>
 
-        <div class="bg-white rounded-xl shadow-lg p-8 mb-6">
-          <h3
-            class="text-xl font-bold text-gray-800 mb-6 flex items-center gap-2"
-          >
-            <Icon
-              icon="mdi:clipboard-list-outline"
-              class="inline w-5 h-5 mr-1 -mt-0.5"
-            />任务详情
-          </h3>
+        <!-- 任务详情 -->
+        <section class="surface surface-pad mb-6">
+          <h2 class="surface-title">
+            <AppIcon name="list" :size="18" class="text-indigo-600" />任务详情
+          </h2>
 
           <template v-if="isImageEditTask">
-            <div
-              v-if="history.editContent"
-              class="bg-gray-50 rounded-lg p-6 mb-6"
-            >
-              <label class="block text-sm font-medium text-gray-500 mb-3"
-                >修改内容</label
-              >
-              <p class="text-gray-800 leading-relaxed">
+            <div v-if="history.editContent" class="field-block mb-6">
+              <label class="field-label">修改内容</label>
+              <p class="text-slate-800 leading-relaxed">
                 {{ history.editContent }}
               </p>
             </div>
 
             <div v-if="history.imageUrls && history.imageUrls.length > 0">
-              <label class="block text-sm font-medium text-gray-500 mb-3"
-                >原图</label
-              >
+              <label class="field-label">原图</label>
               <div class="flex gap-3 flex-wrap">
                 <img
                   v-for="(url, index) in history.imageUrls"
                   :key="index"
                   :src="url"
-                  class="max-w-md max-h-64 object-contain rounded-lg border-2 border-gray-200"
+                  @error="handleImageError"
+                  class="max-w-md max-h-64 object-contain rounded-xl border border-slate-200 bg-slate-50"
                 />
               </div>
             </div>
@@ -694,66 +689,66 @@ async function tryRecoverPartialResults(taskResult) {
           <template
             v-else-if="isSingleImageGenerateTask || isMultiImageEditTask"
           >
-            <div class="grid grid-cols-2 md:grid-cols-3 gap-6 mb-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
               <div
-                class="bg-gray-50 rounded-lg p-4 flex flex-col"
+                class="field-block flex flex-col"
                 style="min-height: 150px"
               >
-                <label class="block text-sm font-medium text-gray-500 mb-2"
-                  >用户提示词</label
-                >
+                <label class="field-label">用户提示词</label>
                 <p
                   :data-field-key="'sig-prompt'"
                   :class="[
-                    'text-gray-800 font-medium leading-relaxed flex-1',
+                    'text-slate-800 font-medium leading-relaxed flex-1',
                     { 'line-clamp-5': !isExpanded('sig-prompt') },
                   ]"
                 >
                   {{ history.prompt || "-" }}
                 </p>
-                <button
+                <BaseButton
                   v-if="shouldShowToggle('sig-prompt')"
+                  type="button"
                   @click="toggleExpand('sig-prompt')"
-                  class="text-indigo-600 hover:text-indigo-700 text-sm font-medium mt-2 self-center"
+                  variant="ghost"
+                  size="sm"
+                  class="mt-2 self-center text-indigo-600"
                 >
                   {{ isExpanded("sig-prompt") ? "收起 ▲" : "显示更多 ▼" }}
-                </button>
+                </BaseButton>
               </div>
               <div
-                class="bg-gray-50 rounded-lg p-4 flex flex-col"
+                class="field-block flex flex-col"
                 style="min-height: 150px"
               >
-                <label class="block text-sm font-medium text-gray-500 mb-2"
-                  >图像比例</label
-                >
+                <label class="field-label">图像比例</label>
                 <p
                   :data-field-key="'sig-ratio'"
                   :class="[
-                    'text-gray-800 font-medium flex-1',
+                    'text-slate-800 font-medium flex-1',
                     { 'line-clamp-5': !isExpanded('sig-ratio') },
                   ]"
                 >
                   {{ history.image_ratio || "-" }}
                 </p>
-                <button
+                <BaseButton
                   v-if="shouldShowToggle('sig-ratio')"
+                  type="button"
                   @click="toggleExpand('sig-ratio')"
-                  class="text-indigo-600 hover:text-indigo-700 text-sm font-medium mt-2 self-center"
+                  variant="ghost"
+                  size="sm"
+                  class="mt-2 self-center text-indigo-600"
                 >
                   {{ isExpanded("sig-ratio") ? "收起 ▲" : "显示更多 ▼" }}
-                </button>
+                </BaseButton>
               </div>
               <div
-                class="bg-gray-50 rounded-lg p-4 flex flex-col"
+                class="field-block flex flex-col"
                 style="min-height: 150px"
               >
-                <label class="block text-sm font-medium text-gray-500 mb-2"
-                  >上传图片数量</label
-                >
+                <label class="field-label">上传图片数量</label>
                 <p
                   :data-field-key="'sig-count'"
                   :class="[
-                    'text-gray-800 font-medium flex-1',
+                    'text-slate-800 font-medium flex-1',
                     { 'line-clamp-5': !isExpanded('sig-count') },
                   ]"
                 >
@@ -764,146 +759,120 @@ async function tryRecoverPartialResults(taskResult) {
                   }}
                   张
                 </p>
-                <button
+                <BaseButton
                   v-if="shouldShowToggle('sig-count')"
+                  type="button"
                   @click="toggleExpand('sig-count')"
-                  class="text-indigo-600 hover:text-indigo-700 text-sm font-medium mt-2 self-center"
+                  variant="ghost"
+                  size="sm"
+                  class="mt-2 self-center text-indigo-600"
                 >
                   {{ isExpanded("sig-count") ? "收起 ▲" : "显示更多 ▼" }}
-                </button>
+                </BaseButton>
               </div>
             </div>
 
             <div v-if="history.imageUrls && history.imageUrls.length > 0">
-              <label class="block text-sm font-medium text-gray-500 mb-3"
-                >参考图片</label
-              >
+              <label class="field-label">参考图片</label>
               <div class="flex gap-3 flex-wrap">
                 <img
                   v-for="(url, index) in history.imageUrls"
                   :key="index"
                   :src="url"
-                  class="w-24 h-24 object-cover rounded-lg border-2 border-gray-200 hover:border-indigo-400 transition-colors"
+                  @error="handleImageError"
+                  class="w-24 h-24 object-cover rounded-xl border border-slate-200 bg-slate-50 hover:border-indigo-400 transition-colors"
                 />
               </div>
             </div>
           </template>
           <template v-else-if="isBackgroundRemovalTask">
-            <div v-if="history.prompt" class="bg-gray-50 rounded-lg p-6 mb-6">
-              <label class="block text-sm font-medium text-gray-500 mb-3"
-                >主体/产品 (英文)</label
-              >
-              <p class="text-gray-800 leading-relaxed">
+            <div v-if="history.prompt" class="field-block mb-6">
+              <label class="field-label">主体/产品 (英文)</label>
+              <p class="text-slate-800 leading-relaxed">
                 {{ history.prompt }}
               </p>
             </div>
 
             <div v-if="history.imageUrls && history.imageUrls.length > 0">
-              <label class="block text-sm font-medium text-gray-500 mb-3"
-                >原图</label
-              >
+              <label class="field-label">原图</label>
               <div class="flex gap-3 flex-wrap">
                 <img
                   v-for="(url, index) in history.imageUrls"
                   :key="index"
                   :src="url"
-                  class="max-w-md max-h-64 object-contain rounded-lg border-2 border-gray-200"
+                  @error="handleImageError"
+                  class="max-w-md max-h-64 object-contain rounded-xl border border-slate-200 bg-slate-50"
                 />
               </div>
             </div>
           </template>
           <template v-else>
-            <div class="grid grid-cols-2 md:grid-cols-3 gap-6 mb-6">
-              <div class="bg-gray-50 rounded-lg p-4">
-                <label class="block text-sm font-medium text-gray-500 mb-2"
-                  >品牌名称</label
-                >
-                <p class="text-gray-800 font-medium">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+              <div class="field-block">
+                <label class="field-label">品牌名称</label>
+                <p class="text-slate-800 font-medium">
                   {{ history.brand_name || "-" }}
                 </p>
               </div>
-              <div class="bg-gray-50 rounded-lg p-4">
-                <label class="block text-sm font-medium text-gray-500 mb-2"
-                  >目标人群</label
-                >
-                <p class="text-gray-800 font-medium">
+              <div class="field-block">
+                <label class="field-label">目标人群</label>
+                <p class="text-slate-800 font-medium">
                   {{ history.target_audience || "-" }}
                 </p>
               </div>
-              <div class="bg-gray-50 rounded-lg p-4">
-                <label class="block text-sm font-medium text-gray-500 mb-2"
-                  >详情页主题</label
-                >
-                <p class="text-gray-800 font-medium">
+              <div class="field-block">
+                <label class="field-label">详情页主题</label>
+                <p class="text-slate-800 font-medium">
                   {{ history.theme || "-" }}
                 </p>
               </div>
-              <div class="bg-gray-50 rounded-lg p-4">
-                <label class="block text-sm font-medium text-gray-500 mb-2"
-                  >视觉风格</label
-                >
-                <p class="text-gray-800 font-medium">
+              <div class="field-block">
+                <label class="field-label">视觉风格</label>
+                <p class="text-slate-800 font-medium">
                   {{ history.visual_style || "-" }}
                 </p>
               </div>
-              <div class="bg-gray-50 rounded-lg p-4">
-                <label class="block text-sm font-medium text-gray-500 mb-2"
-                  >图片比例</label
-                >
-                <p class="text-gray-800 font-medium">
+              <div class="field-block">
+                <label class="field-label">图片比例</label>
+                <p class="text-slate-800 font-medium">
                   {{ history.image_ratio || "-" }}
                 </p>
               </div>
-              <div class="bg-gray-50 rounded-lg p-4">
-                <label class="block text-sm font-medium text-gray-500 mb-2"
-                  >图片数量</label
-                >
-                <p class="text-gray-800 font-medium">
+              <div class="field-block">
+                <label class="field-label">图片数量</label>
+                <p class="text-slate-800 font-medium">
                   {{ history.image_num || "-" }}
                 </p>
               </div>
             </div>
 
-            <div
-              v-if="history.goods_features"
-              class="bg-gray-50 rounded-lg p-6 mb-6"
-            >
-              <label class="block text-sm font-medium text-gray-500 mb-3"
-                >产品卖点</label
-              >
-              <p class="text-gray-800 leading-relaxed">
+            <div v-if="history.goods_features" class="field-block mb-6">
+              <label class="field-label">产品卖点</label>
+              <p class="text-slate-800 leading-relaxed">
                 {{ history.goods_features }}
               </p>
             </div>
 
             <div v-if="history.imageUrls && history.imageUrls.length > 0">
-              <label class="block text-sm font-medium text-gray-500 mb-3"
-                >上传的产品图片</label
-              >
+              <label class="field-label">上传的产品图片</label>
               <div class="flex gap-3 flex-wrap">
                 <img
                   v-for="(url, index) in history.imageUrls"
                   :key="index"
                   :src="url"
-                  class="w-24 h-24 object-cover rounded-lg border-2 border-gray-200 hover:border-indigo-400 transition-colors"
+                  @error="handleImageError"
+                  class="w-24 h-24 object-cover rounded-xl border border-slate-200 bg-slate-50 hover:border-indigo-400 transition-colors"
                 />
               </div>
             </div>
           </template>
-        </div>
+        </section>
 
-        <div
-          v-if="generatedImages.length > 0"
-          class="bg-white rounded-xl shadow-lg p-8"
-        >
-          <div class="flex items-center justify-between mb-6">
-            <h3
-              class="text-2xl font-bold text-gray-800 flex items-center gap-2"
-            >
-              <Icon
-                icon="mdi:image-multiple-outline"
-                class="inline w-7 h-7 mr-1 -mt-1"
-              />
+        <!-- 结果图 -->
+        <section v-if="generatedImages.length > 0" class="surface surface-pad">
+          <div class="flex items-center justify-between gap-3 flex-wrap mb-5">
+            <h2 class="surface-title mb-0">
+              <AppIcon name="images" :size="18" class="text-indigo-600" />
               {{
                 isImageEditTask
                   ? "编辑结果"
@@ -911,16 +880,15 @@ async function tryRecoverPartialResults(taskResult) {
                     ? "生成的图片"
                     : "生成的详情页图片"
               }}
-            </h3>
-            <button
+            </h2>
+            <BaseButton
+              type="button"
               @click="downloadAllImages"
-              class="px-6 py-3 bg-indigo-100 text-indigo-700 rounded-lg hover:bg-indigo-200 transition-colors flex items-center gap-2 font-medium"
+              variant="outline"
+              size="sm"
             >
-              <Icon
-                icon="mdi:download"
-                class="inline w-5 h-5 mr-1 -mt-0.5"
-              />一键下载
-            </button>
+              <AppIcon name="download" :size="16" />一键下载
+            </BaseButton>
           </div>
           <div
             :class="
@@ -928,7 +896,7 @@ async function tryRecoverPartialResults(taskResult) {
               isSingleImageGenerateTask ||
               isMultiImageEditTask
                 ? 'flex justify-center'
-                : 'grid grid-cols-2 gap-6'
+                : 'grid grid-cols-1 sm:grid-cols-2 gap-6'
             "
           >
             <div
@@ -938,7 +906,8 @@ async function tryRecoverPartialResults(taskResult) {
             >
               <img
                 :src="img"
-                class="w-full rounded-lg shadow-md hover:shadow-xl transition-shadow"
+                @error="handleImageError"
+                class="w-full rounded-xl shadow-md hover:shadow-xl transition-shadow"
                 :class="
                   isImageEditTask ||
                   isSingleImageGenerateTask ||
@@ -953,38 +922,44 @@ async function tryRecoverPartialResults(taskResult) {
                   !isSingleImageGenerateTask &&
                   !isMultiImageEditTask
                 "
-                class="text-center text-gray-600 text-sm font-medium"
+                class="text-center text-slate-500 text-sm font-medium"
               >
                 第 {{ index + 1 }} 张
               </p>
             </div>
           </div>
-        </div>
+        </section>
 
-        <div
+        <!-- 等待中 -->
+        <section
           v-else-if="currentStatus !== 'SUCCESS' && currentStatus !== 'FAILED'"
-          class="bg-white rounded-xl shadow-lg p-12 text-center"
+          class="surface"
         >
-          <div class="text-gray-300 text-6xl mb-4">
-            <Icon icon="mdi:loading" class="animate-spin" />
+          <div class="empty">
+            <span class="empty-icon">
+              <AppIcon name="loader" :size="30" class="animate-spin" />
+            </span>
+            <p class="text-sm text-slate-500">正在等待任务完成...</p>
+            <p class="text-xs text-slate-400">
+              任务完成后将自动显示生成的图片
+            </p>
           </div>
-          <p class="text-gray-500">正在等待任务完成...</p>
-          <p class="text-gray-400 text-sm mt-2">
-            任务完成后将自动显示生成的图片
-          </p>
-        </div>
+        </section>
 
-        <div
+        <!-- 成功但无结果 -->
+        <section
           v-else-if="
             currentStatus === 'SUCCESS' && generatedImages.length === 0
           "
-          class="bg-white rounded-xl shadow-lg p-12 text-center"
+          class="surface"
         >
-          <div class="text-gray-400 text-6xl mb-4">
-            <Icon icon="mdi:image-outline" />
+          <div class="empty">
+            <span class="empty-icon">
+              <AppIcon name="image" :size="30" />
+            </span>
+            <p class="text-sm text-slate-500">未找到生成的图片</p>
           </div>
-          <p class="text-gray-500">未找到生成的图片</p>
-        </div>
+        </section>
       </template>
     </main>
 
@@ -999,3 +974,13 @@ async function tryRecoverPartialResults(taskResult) {
     />
   </div>
 </template>
+
+<style scoped>
+/* 字段块：浅灰圆角块 */
+.field-block {
+  padding: 16px;
+  border-radius: var(--r-md);
+  background: var(--ink-50);
+  box-shadow: inset 0 0 0 1px rgba(226, 232, 240, 0.8);
+}
+</style>

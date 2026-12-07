@@ -8,6 +8,8 @@ import { useAlertModal } from "../composables/useAlertModal";
 import LoadingOverlay from "../components/LoadingOverlay.vue";
 import ConfirmModal from "../components/ConfirmModal.vue";
 import AppNav from "../components/AppNav.vue";
+import AppIcon from "../components/ui/AppIcon.vue";
+import BaseButton from "../components/ui/BaseButton.vue";
 
 const settingsStore = useSettingsStore();
 const historyStore = useHistoryStore();
@@ -208,17 +210,29 @@ function handleCloseQueueWarning() {
 </script>
 
 <template>
-  <div class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+  <div>
     <AppNav />
 
-    <main class="max-w-4xl mx-auto px-4 py-8">
-      <div
-        v-if="!hasApiKey || !hasWorkflowId"
-        class="bg-yellow-50 border border-yellow-200 rounded-xl p-6 mb-8"
-      >
-        <p class="text-yellow-800">
-          ⚠️ 请先在
-          <router-link to="/settings" class="font-semibold underline"
+    <main class="page-narrow">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">单图生成</h1>
+          <p class="page-sub">
+            上传 1-6 张参考图并描述你想要的画面，AI 将生成单张图片
+          </p>
+        </div>
+        <span class="badge badge-brand">
+          <AppIcon name="sparkles" :size="14" />AI 生图
+        </span>
+      </div>
+
+      <div v-if="!hasApiKey || !hasWorkflowId" class="notice notice-warn mb-6">
+        <AppIcon name="alert-triangle" :size="18" class="mt-0.5" />
+        <p>
+          请先在
+          <router-link
+            to="/settings"
+            class="font-semibold underline underline-offset-2"
             >设置页面</router-link
           >
           <span v-if="!hasApiKey">配置您的 API Key</span>
@@ -227,17 +241,25 @@ function handleCloseQueueWarning() {
         </p>
       </div>
 
-      <div class="bg-white rounded-xl shadow-lg p-8 mb-8">
-        <h2 class="text-2xl font-bold text-gray-800 mb-6">单图生成</h2>
-
-        <div class="space-y-6 max-w-3xl">
+      <section class="surface surface-pad">
+        <div class="space-y-7">
+          <!-- 参考图片 -->
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">
-              参考图片（1-{{ maxImageCount }} 张）
-              <span class="text-red-500">*</span>
-            </label>
+            <div class="flex items-center justify-between mb-2">
+              <label class="field-label mb-0">
+                参考图片（1-{{ maxImageCount }} 张）
+                <span class="text-red-500">*</span>
+              </label>
+              <span class="text-xs font-medium text-slate-400">
+                {{ imageFiles.length }} / {{ maxImageCount }}
+              </span>
+            </div>
+
             <div
-              class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-indigo-400 transition-colors"
+              :class="[
+                'dropzone',
+                imageFiles.length >= maxImageCount ? 'dropzone-disabled' : '',
+              ]"
             >
               <input
                 type="file"
@@ -252,74 +274,74 @@ function handleCloseQueueWarning() {
                 for="single-image-upload"
                 :class="
                   imageFiles.length >= maxImageCount
-                    ? 'cursor-not-allowed'
-                    : 'cursor-pointer'
+                    ? 'cursor-not-allowed w-full flex flex-col items-center gap-3'
+                    : 'cursor-pointer w-full flex flex-col items-center gap-3'
                 "
               >
-                <div class="text-gray-600">
-                  <p class="text-lg mb-2">点击上传图片</p>
-                  <p class="text-sm">
-                    支持 JPG、PNG 格式，已上传 {{ imageFiles.length }} /
-                    {{ maxImageCount }} 张
-                  </p>
-                </div>
+                <span class="dropzone-icon">
+                  <AppIcon name="image-plus" :size="24" />
+                </span>
+                <span class="text-sm font-semibold text-slate-700"
+                  >点击上传图片</span
+                >
+                <span class="text-xs text-slate-400">
+                  支持 JPG、PNG 格式，可一次多选
+                </span>
               </label>
             </div>
 
             <div
               v-if="imageUrls.length > 0"
-              class="mt-4 grid grid-cols-3 gap-4"
+              class="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-4"
             >
               <div
                 v-for="(url, index) in imageUrls"
                 :key="index"
-                class="relative"
+                class="group relative overflow-hidden rounded-xl border border-slate-200 bg-slate-50"
               >
                 <img
                   :src="url"
-                  class="w-full h-32 object-cover rounded-lg border border-gray-200"
+                  class="w-full h-32 object-cover transition-transform duration-300 group-hover:scale-105"
                 />
                 <span
-                  class="absolute top-1 left-1 px-2 py-0.5 bg-indigo-600 text-white text-xs rounded"
+                  class="absolute top-2 left-2 px-2 py-0.5 bg-slate-900/70 text-white text-[11px] font-semibold rounded-md backdrop-blur-sm"
                 >
                   节点 {{ imageNodeIds[index] }} · 第 {{ index + 1 }} 张
                 </span>
                 <button
+                  type="button"
                   @click="removeImage(index)"
-                  class="absolute -top-2 -right-2 w-6 h-6 bg-red-500 text-white rounded-full text-sm hover:bg-red-600 flex items-center justify-center"
+                  aria-label="移除图片"
+                  class="absolute top-2 right-2 grid place-items-center w-6 h-6 rounded-full bg-red-500/90 text-white hover:bg-red-600 transition-colors"
                 >
-                  ×
+                  <AppIcon name="x" :size="14" />
                 </button>
               </div>
             </div>
+
             <p
               v-if="imageFiles.length >= maxImageCount"
-              class="mt-2 text-sm text-gray-500"
+              class="mt-3 flex items-center gap-1.5 text-xs text-slate-500"
             >
-              ℹ️ 已达上传上限，如需替换请先删除图片
+              <AppIcon name="info" :size="14" />已达上传上限，如需替换请先删除图片
             </p>
           </div>
 
+          <!-- 用户提示词 -->
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">
-              用户提示词
-            </label>
+            <label class="field-label">用户提示词</label>
             <textarea
               v-model="formData.prompt"
               rows="4"
               placeholder="请输入您想要生成的图片内容描述，例如：将图片转换为水彩画风格"
-              class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none resize-none"
+              class="control"
             ></textarea>
           </div>
 
+          <!-- 图像比例 -->
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">
-              图像比例
-            </label>
-            <select
-              v-model="formData.imageRatio"
-              class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none"
-            >
+            <label class="field-label">图像比例</label>
+            <select v-model="formData.imageRatio" class="control">
               <option
                 v-for="option in imageRatioOptions"
                 :key="option.value"
@@ -330,53 +352,61 @@ function handleCloseQueueWarning() {
             </select>
           </div>
 
-          <div class="pt-4 flex justify-center">
-            <button
+          <div class="pt-2 flex justify-center">
+            <BaseButton
               v-if="!isRunning"
+              type="button"
               @click="startGeneration"
               :disabled="!canStartGeneration"
-              class="px-12 bg-indigo-600 text-white py-4 rounded-lg hover:bg-indigo-700 transition-colors font-semibold text-lg disabled:bg-gray-400 disabled:cursor-not-allowed"
+              variant="primary"
+              size="lg"
+              class="min-w-56"
             >
-              开始生成
-            </button>
-            <button
+              <AppIcon name="rocket" :size="18" />开始生成
+            </BaseButton>
+            <BaseButton
               v-else
+              type="button"
               disabled
-              class="px-12 bg-indigo-400 text-white py-4 rounded-lg cursor-not-allowed font-semibold text-lg"
+              variant="primary"
+              size="lg"
+              class="min-w-56"
             >
-              处理中...
-            </button>
+              <AppIcon name="loader" :size="18" class="animate-spin" />处理中...
+            </BaseButton>
           </div>
         </div>
-      </div>
+      </section>
 
-      <div
-        v-if="isRunning || statusMessage"
-        class="bg-white rounded-xl shadow-lg p-8 mb-8"
-      >
-        <h2 class="text-xl font-bold text-gray-800 mb-4">任务状态</h2>
+      <section v-if="isRunning || statusMessage" class="surface surface-pad mt-6">
+        <h2 class="surface-title">
+          <AppIcon name="activity" :size="18" class="text-indigo-600" />任务状态
+        </h2>
         <div class="flex items-center gap-3">
-          <div
+          <AppIcon
             v-if="isRunning"
-            class="animate-spin w-6 h-6 border-4 border-indigo-600 border-t-transparent rounded-full"
-          ></div>
+            name="loader"
+            :size="20"
+            class="animate-spin text-indigo-600"
+          />
           <p
             :class="[
-              'text-gray-700',
-              {
-                'text-red-600':
-                  statusMessage.includes('错误') ||
-                  statusMessage.includes('失败'),
-              },
+              'text-sm font-medium',
+              statusMessage.includes('错误') || statusMessage.includes('失败')
+                ? 'text-red-600'
+                : 'text-slate-600',
             ]"
           >
             {{ statusMessage }}
           </p>
         </div>
-        <div v-if="taskId" class="mt-3 text-sm text-gray-500">
-          任务 ID: {{ taskId }}
+        <div
+          v-if="taskId"
+          class="mt-3 flex items-center gap-2 text-xs text-slate-400"
+        >
+          <AppIcon name="hash" :size="14" />任务 ID：{{ taskId }}
         </div>
-      </div>
+      </section>
     </main>
 
     <LoadingOverlay :show="isGlobalLoading" :message="loadingMessage" />

@@ -2,12 +2,12 @@
 import { ref, watch } from "vue";
 import { useSettingsStore } from "../stores/settings";
 import { useAlertModal } from "../composables/useAlertModal";
-import BaseCard from "../components/ui/BaseCard.vue";
+import BaseButton from "../components/ui/BaseButton.vue";
 import BaseInput from "../components/ui/BaseInput.vue";
 import BaseRadio from "../components/ui/BaseRadio.vue";
-import BaseButton from "../components/ui/BaseButton.vue";
 import ConfirmModal from "../components/ConfirmModal.vue";
 import AppNav from "../components/AppNav.vue";
+import AppIcon from "../components/ui/AppIcon.vue";
 import packageJson from "../../package.json";
 
 const settingsStore = useSettingsStore();
@@ -87,14 +87,29 @@ watch(rhId, (newValue, oldValue) => {
 </script>
 
 <template>
-  <div class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+  <div>
     <AppNav />
 
-    <main class="max-w-3xl mx-auto px-4 py-12">
-      <BaseCard class="w-full" padding="lg">
-        <h2 class="text-2xl font-bold text-gray-900 mb-8">API 配置</h2>
+    <main class="page-narrow">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">API 配置</h1>
+          <p class="page-sub">
+            配置 RunningHub 站点、API Key 与各模式的工作流 ID
+          </p>
+        </div>
+        <span class="badge badge-neutral">
+          <AppIcon name="save" :size="14" />配置仅保存在本地浏览器
+        </span>
+      </div>
 
-        <div class="space-y-8">
+      <!-- 连接 -->
+      <section class="surface surface-pad">
+        <h2 class="surface-title">
+          <AppIcon name="link" :size="18" class="text-indigo-600" />连接
+        </h2>
+
+        <div class="space-y-7">
           <BaseRadio
             v-model="rhId"
             :options="rhOptions"
@@ -102,7 +117,7 @@ watch(rhId, (newValue, oldValue) => {
             label="站点选择"
           >
             <template #helper>
-              <span class="text-sm text-gray-500">
+              <span class="mt-2 block text-xs text-slate-500">
                 切换站点后会立即生效，影响所有后续请求的 base_url。
               </span>
             </template>
@@ -115,31 +130,40 @@ watch(rhId, (newValue, oldValue) => {
             placeholder="请输入您的 API Key"
           >
             <template #helper>
-              <span class="text-sm text-gray-500">
+              <span class="mt-2 block text-xs text-slate-500">
                 在
                 <a
                   :href="settingsStore.getCurrentBaseUrl()"
                   target="_blank"
-                  class="text-indigo-600 hover:underline"
+                  class="font-semibold text-indigo-600 hover:underline"
                   >RunningHub</a
                 >
                 获取您的 API Key
               </span>
             </template>
           </BaseInput>
+        </div>
+      </section>
 
+      <!-- 工作流 ID -->
+      <section class="surface surface-pad mt-6">
+        <h2 class="surface-title">
+          <AppIcon name="layers" :size="18" class="text-indigo-600" />工作流 ID
+        </h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
           <BaseInput
             v-model="goodsDetailWorkflowId"
             label="商品详情 Workflow ID"
             placeholder="请输入工作流 ID"
           >
             <template #helper>
-              <span class="text-sm text-gray-500">
+              <span class="mt-2 block text-xs text-slate-500">
                 在
                 <a
                   :href="settingsStore.getCurrentBaseUrl()"
                   target="_blank"
-                  class="text-indigo-600 hover:underline"
+                  class="font-semibold text-indigo-600 hover:underline"
                   >RunningHub</a
                 >
                 平台的工作流模板中获取，用于生成商品详情页
@@ -153,12 +177,12 @@ watch(rhId, (newValue, oldValue) => {
             placeholder="请输入工作流 ID"
           >
             <template #helper>
-              <span class="text-sm text-gray-500">
+              <span class="mt-2 block text-xs text-slate-500">
                 在
                 <a
                   :href="settingsStore.getCurrentBaseUrl()"
                   target="_blank"
-                  class="text-indigo-600 hover:underline"
+                  class="font-semibold text-indigo-600 hover:underline"
                   >RunningHub</a
                 >
                 平台的工作流模板中获取，用于生成无文字商品详情图
@@ -172,12 +196,12 @@ watch(rhId, (newValue, oldValue) => {
             placeholder="请输入工作流 ID"
           >
             <template #helper>
-              <span class="text-sm text-gray-500">
+              <span class="mt-2 block text-xs text-slate-500">
                 在
                 <a
                   :href="settingsStore.getCurrentBaseUrl()"
                   target="_blank"
-                  class="text-indigo-600 hover:underline"
+                  class="font-semibold text-indigo-600 hover:underline"
                   >RunningHub</a
                 >
                 平台的工作流模板中获取，用于单图编辑
@@ -191,12 +215,12 @@ watch(rhId, (newValue, oldValue) => {
             placeholder="请输入工作流 ID"
           >
             <template #helper>
-              <span class="text-sm text-gray-500">
+              <span class="mt-2 block text-xs text-slate-500">
                 在
                 <a
                   :href="settingsStore.getCurrentBaseUrl()"
                   target="_blank"
-                  class="text-indigo-600 hover:underline"
+                  class="font-semibold text-indigo-600 hover:underline"
                   >RunningHub</a
                 >
                 平台的工作流模板中获取，用于单图生成
@@ -210,12 +234,12 @@ watch(rhId, (newValue, oldValue) => {
             placeholder="请输入工作流 ID"
           >
             <template #helper>
-              <span class="text-sm text-gray-500">
+              <span class="mt-2 block text-xs text-slate-500">
                 在
                 <a
                   :href="settingsStore.getCurrentBaseUrl()"
                   target="_blank"
-                  class="text-indigo-600 hover:underline"
+                  class="font-semibold text-indigo-600 hover:underline"
                   >RunningHub</a
                 >
                 平台的工作流模板中获取，用于多图编辑
@@ -229,52 +253,65 @@ watch(rhId, (newValue, oldValue) => {
             placeholder="请输入工作流 ID"
           >
             <template #helper>
-              <span class="text-sm text-gray-500">
+              <span class="mt-2 block text-xs text-slate-500">
                 在
                 <a
                   :href="settingsStore.getCurrentBaseUrl()"
                   target="_blank"
-                  class="text-indigo-600 hover:underline"
+                  class="font-semibold text-indigo-600 hover:underline"
                   >RunningHub</a
                 >
                 平台的工作流模板中获取，用于移除图片背景
               </span>
             </template>
           </BaseInput>
-
-          <div class="flex flex-col sm:flex-row gap-4 pt-4">
-            <BaseButton
-              variant="primary"
-              size="lg"
-              class="flex-1"
-              @click="saveSettings"
-            >
-              保存配置
-            </BaseButton>
-            <BaseButton variant="secondary" size="lg" @click="clearSettings">
-              清除
-            </BaseButton>
-          </div>
         </div>
-      </BaseCard>
+      </section>
 
-      <BaseCard class="w-full mt-8" padding="md">
-        <h3 class="text-lg font-semibold text-gray-900 mb-4">关于</h3>
-        <div class="space-y-2 text-sm text-gray-600">
-          <p>版本：v{{ appVersion }}</p>
-          <p>作者：{{ appAuthor }}</p>
-          <p>
-            GitHub：
+      <!-- 底部操作区 -->
+      <div class="mt-6 flex flex-col sm:flex-row gap-4">
+        <BaseButton
+          variant="primary"
+          size="lg"
+          class="flex-1"
+          @click="saveSettings"
+        >
+          <AppIcon name="save" :size="18" />保存配置
+        </BaseButton>
+        <BaseButton variant="secondary" size="lg" @click="clearSettings">
+          <AppIcon name="trash" :size="18" />清除
+        </BaseButton>
+      </div>
+
+      <!-- 关于 -->
+      <section class="surface surface-pad mt-6">
+        <h2 class="surface-title">
+          <AppIcon name="info" :size="18" class="text-indigo-600" />关于
+        </h2>
+
+        <div class="space-y-2 text-sm text-slate-600">
+          <p class="flex items-center gap-2">
+            <AppIcon name="tag" :size="15" class="text-slate-400" />版本：v{{
+              appVersion
+            }}
+          </p>
+          <p class="flex items-center gap-2">
+            <AppIcon name="user" :size="15" class="text-slate-400" />作者：{{
+              appAuthor
+            }}
+          </p>
+          <p class="flex items-center gap-2">
+            <AppIcon name="external" :size="15" class="text-slate-400" />GitHub：
             <a
               href="https://github.com/jiahaowu-git"
               target="_blank"
-              class="text-indigo-600 hover:underline"
+              class="font-semibold text-indigo-600 hover:underline"
             >
               https://github.com/jiahaowu-git
             </a>
           </p>
         </div>
-      </BaseCard>
+      </section>
     </main>
 
     <ConfirmModal

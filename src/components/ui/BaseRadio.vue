@@ -3,10 +3,8 @@
  * BaseRadio
  * 通用单选组件（基于原生 <input type="radio">，v-model 友好）。
  *
- * 视觉：
- *   - 选中：mdi:radiobox-marked（indigo）
- *   - 未选中：mdi:radiobox-blank（gray）
- *   - 整体布局与 BaseInput 对齐：label 在上，控件在中，helper slot / prop 在下。
+ * 视觉：卡片式选项，选中态使用品牌渐变描边 + 实心圆点。
+ * 整体布局与 BaseInput 对齐：label 在上，控件在中，helper slot 在下。
  *
  * Props:
  * - modelValue: 当前选中的 value（v-model 双向绑定）。
@@ -16,19 +14,8 @@
  *
  * 插槽：
  * - #helper：控件底部的灰色提示文本。
- *
- * 用法：
- * <BaseRadio
- *   v-model="rhId"
- *   :options="[{value:'cn',label:'国内站'},{value:'ai',label:'国际站'}]"
- *   name="rh-site"
- *   label="站点选择"
- * >
- *   <template #helper>切换站点后会立即生效。</template>
- * </BaseRadio>
  */
 import { computed } from "vue";
-import { Icon } from "@iconify/vue";
 
 const props = defineProps({
   modelValue: {
@@ -68,54 +55,97 @@ function selectValue(value) {
 </script>
 
 <template>
-  <div class="w-full space-y-2">
-    <!-- label 与 options 同行：label 在左固定宽度收缩，options 在右自适应 -->
-    <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+  <div class="w-full">
+    <label v-if="label" class="field-label">{{ label }}</label>
+    <div class="flex flex-wrap gap-3">
       <label
-        v-if="label"
-        class="block text-sm font-medium text-gray-700 shrink-0 self-center mt-0"
+        v-for="option in options"
+        :key="option.value"
+        :class="[
+          'radio-card',
+          currentValue === option.value ? 'radio-card-active' : '',
+          option.disabled || disabled ? 'radio-card-disabled' : '',
+        ]"
+        @click.prevent="selectValue(option.value)"
       >
-        {{ label }}
-      </label>
-      <div class="flex flex-wrap gap-3">
-        <label
-          v-for="option in options"
-          :key="option.value"
+        <input
+          type="radio"
+          class="sr-only"
+          :name="name"
+          :value="option.value"
+          :checked="currentValue === option.value"
+          :disabled="option.disabled || disabled"
+          @change="selectValue(option.value)"
+        />
+        <span
           :class="[
-            'inline-flex items-center gap-2 px-4 py-2 rounded-lg border cursor-pointer transition-all duration-150 select-none',
-            currentValue === option.value
-              ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
-              : 'border-gray-300 bg-white text-gray-700 hover:border-indigo-400',
-            option.disabled || disabled ? 'opacity-50 cursor-not-allowed' : '',
+            'radio-dot',
+            currentValue === option.value ? 'radio-dot-active' : '',
           ]"
-          @click.prevent="selectValue(option.value)"
         >
-          <input
-            type="radio"
-            class="sr-only"
-            :name="name"
-            :value="option.value"
-            :checked="currentValue === option.value"
-            :disabled="option.disabled || disabled"
-            @change="selectValue(option.value)"
-          />
-          <Icon
-            :icon="
-              currentValue === option.value
-                ? 'mdi:radiobox-marked'
-                : 'mdi:radiobox-blank'
-            "
-            :class="[
-              'w-5 h-5 shrink-0 transition-colors',
-              currentValue === option.value
-                ? 'text-indigo-600'
-                : 'text-gray-400',
-            ]"
-          />
-          <span class="text-sm font-medium">{{ option.label }}</span>
-        </label>
-      </div>
+          <span v-if="currentValue === option.value" class="radio-dot-inner" />
+        </span>
+        <span class="text-sm font-semibold">{{ option.label }}</span>
+      </label>
     </div>
     <slot name="helper" />
   </div>
 </template>
+
+<style scoped>
+.radio-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-radius: var(--r-md);
+  background: #fff;
+  color: var(--ink-700);
+  box-shadow: inset 0 0 0 1px var(--ink-200), var(--shadow-xs);
+  cursor: pointer;
+  user-select: none;
+  transition:
+    box-shadow 0.18s ease,
+    background-color 0.18s ease,
+    color 0.18s ease,
+    transform 0.18s ease;
+}
+
+.radio-card:hover {
+  box-shadow: inset 0 0 0 1.5px var(--brand-300), var(--shadow-xs);
+}
+
+.radio-card-active {
+  color: var(--brand-700);
+  background: linear-gradient(180deg, #fff, var(--brand-50));
+  box-shadow:
+    inset 0 0 0 1.5px var(--brand-500),
+    0 8px 18px -12px rgba(79, 70, 229, 0.7);
+}
+
+.radio-card-disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.radio-dot {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  box-shadow: inset 0 0 0 1.5px var(--ink-300);
+  transition: box-shadow 0.18s ease;
+}
+
+.radio-dot-active {
+  box-shadow: inset 0 0 0 5px var(--brand-600);
+}
+
+.radio-dot-inner {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #fff;
+}
+</style>

@@ -1,7 +1,6 @@
 <script setup>
 import { ref, computed, nextTick, onMounted, onUnmounted } from "vue";
 import { useRouter } from "vue-router";
-import { Icon } from "@iconify/vue";
 import { useSettingsStore, useHistoryStore } from "../stores/settings";
 import {
   uploadFile,
@@ -14,6 +13,8 @@ import { useAlertModal } from "../composables/useAlertModal";
 import LoadingOverlay from "../components/LoadingOverlay.vue";
 import ConfirmModal from "../components/ConfirmModal.vue";
 import AppNav from "../components/AppNav.vue";
+import AppIcon from "../components/ui/AppIcon.vue";
+import BaseButton from "../components/ui/BaseButton.vue";
 
 const settingsStore = useSettingsStore();
 const historyStore = useHistoryStore();
@@ -651,136 +652,182 @@ async function startEdit() {
 </script>
 
 <template>
-  <div class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+  <div>
     <AppNav />
 
-    <main class="max-w-3xl mx-auto px-4 py-8">
-      <div
-        v-if="!hasApiKey || !hasWorkflowId"
-        class="bg-yellow-50 border border-yellow-200 rounded-xl p-6 mb-8"
-      >
-        <p class="text-yellow-800">
-          ⚠️ 请先在
-          <router-link to="/settings" class="font-semibold underline"
-            >设置页面</router-link
-          >
-          <span v-if="!hasApiKey">配置您的 API Key</span>
-          <span v-if="!hasApiKey && !hasWorkflowId"> 和 </span>
-          <span v-if="!hasWorkflowId">配置单图编辑 Workflow ID</span>
-        </p>
-      </div>
-
-      <div class="bg-white rounded-xl shadow-lg p-8 mb-8">
-        <h2 class="text-2xl font-bold text-gray-800 mb-6">单图编辑</h2>
-
-        <div class="space-y-6 max-w-2xl">
+    <main class="page">
+      <div class="max-w-3xl mx-auto">
+        <div class="page-head">
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">
-              上传图片（仅支持一张）
-            </label>
-            <div
-              v-if="!imageUrl"
-              class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-indigo-400 transition-colors"
-            >
-              <input
-                type="file"
-                accept="image/*"
-                @change="handleFileSelect"
-                class="hidden"
-                id="image-upload"
-              />
-              <label for="image-upload" class="cursor-pointer">
-                <div class="text-gray-600">
-                  <p class="text-lg mb-2">点击上传图片</p>
-                  <p class="text-sm">支持 JPG、PNG 格式</p>
-                </div>
-              </label>
-            </div>
-
-            <div v-else class="relative inline-block group">
-              <img
-                :src="imageUrl"
-                class="max-w-md max-h-64 object-contain rounded-lg border border-gray-200"
-              />
-              <button
-                @click="removeImage"
-                class="absolute -top-3 -right-3 w-8 h-8 bg-red-500 text-white rounded-full text-sm hover:bg-red-600 flex items-center justify-center"
-              >
-                ×
-              </button>
-              <button
-                @click="openMaskEditor"
-                class="absolute bottom-2 right-2 px-3 py-1.5 bg-indigo-600/90 hover:bg-indigo-700 text-white text-xs rounded-md flex items-center gap-1 shadow-md opacity-90 hover:opacity-100"
-              >
-                <Icon icon="mdi:brush-outline" class="w-3.5 h-3.5" />
-                编辑遮罩
-              </button>
-            </div>
+            <h1 class="page-title">单图编辑</h1>
+            <p class="page-sub">
+              上传一张图片并描述你想要的修改，可先用画笔涂抹遮罩圈定改动区域
+            </p>
           </div>
-
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">
-              修改内容
-            </label>
-            <textarea
-              v-model="formData.editContent"
-              rows="4"
-              placeholder="请输入您对图片的修改要求，例如：把背景改成蓝色，增加一些光效"
-              class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none resize-none"
-            ></textarea>
-          </div>
-
-          <div class="pt-4 flex justify-center">
-            <button
-              v-if="!isRunning"
-              @click="startEdit"
-              :disabled="!canStartEdit"
-              class="px-12 bg-indigo-600 text-white py-4 rounded-lg hover:bg-indigo-700 transition-colors font-semibold text-lg disabled:bg-gray-400 disabled:cursor-not-allowed"
-            >
-              开始编辑
-            </button>
-            <button
-              v-else
-              disabled
-              class="px-12 bg-indigo-400 text-white py-4 rounded-lg cursor-not-allowed font-semibold text-lg"
-            >
-              处理中...
-            </button>
-          </div>
+          <span class="badge badge-brand">
+            <AppIcon name="brush" :size="14" />AI 改图
+          </span>
         </div>
-      </div>
 
-      <div
-        v-if="isRunning || statusMessage"
-        class="bg-white rounded-xl shadow-lg p-8 mb-8"
-      >
-        <h2 class="text-xl font-bold text-gray-800 mb-4">任务状态</h2>
-        <div class="flex items-center gap-3">
-          <div
-            v-if="isRunning"
-            class="animate-spin w-6 h-6 border-4 border-indigo-600 border-t-transparent rounded-full"
-          ></div>
-          <p
-            :class="[
-              'text-gray-700',
-              {
-                'text-red-600':
-                  statusMessage.includes('错误') ||
-                  statusMessage.includes('失败'),
-              },
-            ]"
-          >
-            {{ statusMessage }}
+        <div
+          v-if="!hasApiKey || !hasWorkflowId"
+          class="notice notice-warn mb-6"
+        >
+          <AppIcon name="alert-triangle" :size="18" class="mt-0.5" />
+          <p>
+            请先在
+            <router-link
+              to="/settings"
+              class="font-semibold underline underline-offset-2"
+              >设置页面</router-link
+            >
+            <span v-if="!hasApiKey">配置您的 API Key</span>
+            <span v-if="!hasApiKey && !hasWorkflowId"> 和 </span>
+            <span v-if="!hasWorkflowId">配置单图编辑 Workflow ID</span>
           </p>
         </div>
-        <div v-if="taskId" class="mt-3 text-sm text-gray-500">
-          任务 ID: {{ taskId }}
-        </div>
-      </div>
 
-      <div v-if="generatedImage" class="bg-white rounded-xl shadow-lg p-8">
-        <h2 class="text-2xl font-bold text-gray-800 mb-6">编辑结果</h2>
-        <img :src="generatedImage" class="w-full rounded-lg shadow-md" />
+        <section class="surface surface-pad">
+          <div class="space-y-7">
+            <div>
+              <label class="field-label">
+                上传图片（仅支持一张）
+                <span class="text-red-500">*</span>
+              </label>
+
+              <div v-if="!imageUrl" class="dropzone">
+                <input
+                  type="file"
+                  accept="image/*"
+                  @change="handleFileSelect"
+                  class="hidden"
+                  id="image-upload"
+                />
+                <label
+                  for="image-upload"
+                  class="cursor-pointer w-full flex flex-col items-center gap-3"
+                >
+                  <span class="dropzone-icon">
+                    <AppIcon name="image-plus" :size="24" />
+                  </span>
+                  <span class="text-sm font-semibold text-slate-700"
+                    >点击上传图片</span
+                  >
+                  <span class="text-xs text-slate-400"
+                    >支持 JPG、PNG 格式，仅支持一张</span
+                  >
+                </label>
+              </div>
+
+              <div v-else class="relative inline-block group">
+                <img
+                  :src="imageUrl"
+                  class="max-w-md max-h-64 object-contain rounded-xl border border-slate-200 bg-slate-50 shadow-sm"
+                />
+                <button
+                  type="button"
+                  @click="removeImage"
+                  aria-label="移除图片"
+                  class="absolute -top-2 -right-2 grid place-items-center w-7 h-7 rounded-full bg-red-500 text-white shadow-md hover:bg-red-600 transition-colors"
+                >
+                  <AppIcon name="x" :size="14" />
+                </button>
+                <BaseButton
+                  type="button"
+                  @click="openMaskEditor"
+                  variant="primary"
+                  size="sm"
+                  class="absolute bottom-3 right-3"
+                >
+                  <AppIcon name="brush" :size="14" />编辑遮罩
+                </BaseButton>
+              </div>
+
+              <p
+                class="mt-3 flex items-center gap-1.5 text-xs text-slate-500"
+              >
+                <AppIcon name="info" :size="14" />上传后可点击「编辑遮罩」，用画笔涂抹需要修改的区域
+              </p>
+            </div>
+
+            <div>
+              <label class="field-label">修改内容</label>
+              <textarea
+                v-model="formData.editContent"
+                rows="4"
+                placeholder="请输入您对图片的修改要求，例如：把背景改成蓝色，增加一些光效"
+                class="control"
+              ></textarea>
+            </div>
+
+            <div class="pt-2 flex justify-center">
+              <BaseButton
+                v-if="!isRunning"
+                type="button"
+                @click="startEdit"
+                :disabled="!canStartEdit"
+                variant="primary"
+                size="lg"
+                class="min-w-56"
+              >
+                <AppIcon name="rocket" :size="18" />开始编辑
+              </BaseButton>
+              <BaseButton
+                v-else
+                type="button"
+                disabled
+                variant="primary"
+                size="lg"
+                class="min-w-56"
+              >
+                <AppIcon name="loader" :size="18" class="animate-spin" />处理中...
+              </BaseButton>
+            </div>
+          </div>
+        </section>
+
+        <section
+          v-if="isRunning || statusMessage"
+          class="surface surface-pad mt-6"
+        >
+          <h2 class="surface-title">
+            <AppIcon name="activity" :size="18" class="text-indigo-600" />任务状态
+          </h2>
+          <div class="flex items-center gap-3">
+            <AppIcon
+              v-if="isRunning"
+              name="loader"
+              :size="20"
+              class="animate-spin text-indigo-600"
+            />
+            <p
+              :class="[
+                'text-sm font-medium',
+                statusMessage.includes('错误') || statusMessage.includes('失败')
+                  ? 'text-red-600'
+                  : 'text-slate-600',
+              ]"
+            >
+              {{ statusMessage }}
+            </p>
+          </div>
+          <div
+            v-if="taskId"
+            class="mt-3 flex items-center gap-2 text-xs text-slate-400"
+          >
+            <AppIcon name="hash" :size="14" />任务 ID：{{ taskId }}
+          </div>
+        </section>
+
+        <section v-if="generatedImage" class="surface surface-pad mt-6">
+          <h2 class="surface-title">
+            <AppIcon name="image" :size="18" class="text-indigo-600" />编辑结果
+          </h2>
+          <img
+            :src="generatedImage"
+            class="w-full rounded-xl border border-slate-200 shadow-sm"
+          />
+        </section>
       </div>
     </main>
 
@@ -792,178 +839,210 @@ async function startEdit() {
     <!-- 遮罩编辑器弹窗 -->
     <div
       v-if="showMaskModal"
-      class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4"
       @click.self="closeMaskModal"
     >
       <div
-        class="bg-white rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden"
+        class="bg-white rounded-2xl shadow-2xl ring-1 ring-slate-900/5 max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden"
       >
         <div
-          class="px-6 py-4 border-b border-gray-200 flex items-center justify-between"
+          class="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3"
         >
-          <h3 class="text-xl font-bold text-gray-800">编辑遮罩</h3>
-          <button
-            @click="closeMaskModal"
-            class="text-gray-500 hover:text-gray-700 text-2xl leading-none"
-          >
-            ×
-          </button>
-        </div>
-
-        <!-- 工具栏第一行：画笔参数设置 -->
-        <div
-          class="px-6 py-3 bg-white border-b border-gray-200 flex flex-wrap items-center justify-end gap-4 text-sm"
-        >
-          <div class="flex items-center gap-2">
-            <label class="text-gray-600 font-medium">画笔形状</label>
-            <select
-              v-model="brushConfig.shape"
-              class="border border-gray-300 rounded px-2 py-1 text-sm"
-            >
-              <option value="circle">圆形</option>
-              <option value="square">方形</option>
-            </select>
-          </div>
-
-          <div class="flex items-center gap-2">
-            <label class="text-gray-600 font-medium">粗细</label>
-            <input
-              type="range"
-              v-model.number="brushConfig.size"
-              min="50"
-              max="400"
-              class="w-28"
-            />
-            <span class="text-gray-500 w-10 text-right">{{
-              brushConfig.size
-            }}</span>
-          </div>
-
-          <div class="flex items-center gap-2">
-            <label class="text-gray-600 font-medium">透明度</label>
-            <input
-              type="range"
-              v-model.number="brushConfig.opacity"
-              min="0.1"
-              max="1"
-              step="0.05"
-              class="w-28"
-            />
-            <span class="text-gray-500 w-12 text-right"
-              >{{ Math.round(brushConfig.opacity * 100) }}%</span
-            >
-          </div>
-
-          <div class="flex items-center gap-2">
-            <label class="text-gray-600 font-medium">颜色</label>
-            <input
-              type="color"
-              v-model="brushConfig.color"
-              class="w-8 h-8 rounded border border-gray-300 cursor-pointer"
-            />
-          </div>
-        </div>
-
-        <!-- 工具栏第二行：操作按钮与缩放控件 -->
-        <div
-          class="px-6 py-2 bg-white border-b border-gray-200 flex flex-wrap items-center justify-end gap-2 text-sm"
-        >
-          <button
-            @click="clearMask"
-            class="px-3 py-1 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded text-sm"
-          >
-            清除遮罩
-          </button>
-
-          <div
-            class="relative"
-            :title="canUndo ? '撤销 (Ctrl+Z)' : '没有可撤销的操作'"
-          >
-            <button
-              @click="undo"
-              :disabled="!canUndo"
-              :class="[
-                'w-8 h-8 rounded text-lg flex items-center justify-center transition-colors',
-                canUndo
-                  ? 'bg-white border border-gray-300 hover:bg-gray-100 text-gray-700'
-                  : 'bg-gray-100 border border-gray-200 text-gray-400 cursor-not-allowed',
-              ]"
-              aria-label="撤销"
-            >
-              ↶
-            </button>
-          </div>
-
-          <span class="text-gray-500 text-xs"
-            >缩放 {{ Math.round(scale * 100) }}%</span
-          >
-          <button
-            @click="zoomOut"
-            title="缩小"
-            class="w-8 h-8 bg-white border border-gray-300 hover:bg-gray-100 rounded text-lg flex items-center justify-center"
-          >
-            −
-          </button>
-          <button
-            @click="zoomIn"
-            title="放大"
-            class="w-8 h-8 bg-white border border-gray-300 hover:bg-gray-100 rounded text-lg flex items-center justify-center"
-          >
-            +
-          </button>
-          <button
-            @click="resetImageSize"
-            title="还原图片大小"
-            class="px-3 h-8 bg-white border border-gray-300 hover:bg-gray-100 text-gray-700 rounded text-xs flex items-center justify-center whitespace-nowrap"
-          >
-            还原图片大小
-          </button>
-        </div>
-
-        <div
-          class="flex-1 overflow-auto bg-gray-100 p-4 flex items-center justify-center relative"
-        >
-          <canvas
-            ref="canvasRef"
-            :class="[
-              'cursor-none shadow-md bg-white',
-              isFlashing ? 'canvas-flash' : '',
-            ]"
-            :style="{
-              transform: `translate(${offsetX}px, ${offsetY}px) scale(${scale})`,
-              transformOrigin: '0 0',
-              maxWidth: '100%',
-              maxHeight: '100%',
-            }"
-            @mousedown="startDraw"
-            @mousemove="onCanvasMouseMove"
-            @mouseup="endDraw"
-            @mouseleave="onCanvasMouseLeave"
-            @wheel="onWheel"
-          ></canvas>
-          <!-- 画笔指示器：跟随鼠标预览画笔形状/大小/颜色/透明度 -->
-          <div :style="brushIndicatorStyle" v-show="showBrushIndicator"></div>
-        </div>
-
-        <div class="px-6 py-4 border-t border-gray-200 flex justify-end gap-3">
-          <button
-            @click="closeMaskModal"
-            :disabled="isUploadingMask"
-            class="px-6 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg font-medium disabled:opacity-50"
-          >
-            取消
-          </button>
-          <button
-            @click="saveMask"
-            :disabled="isUploadingMask"
-            class="px-6 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium disabled:bg-indigo-400 flex items-center gap-2"
+          <h3
+            class="flex items-center gap-2.5 text-base font-semibold text-slate-900"
           >
             <span
+              class="grid place-items-center w-7 h-7 rounded-lg text-indigo-600 bg-indigo-50"
+            >
+              <AppIcon name="brush" :size="16" />
+            </span>
+            编辑遮罩
+          </h3>
+          <BaseButton
+            type="button"
+            @click="closeMaskModal"
+            aria-label="关闭遮罩编辑器"
+            variant="ghost"
+            size="sm"
+            class="btn-icon"
+          >
+            <AppIcon name="x" :size="18" />
+          </BaseButton>
+        </div>
+
+        <div class="flex-1 min-h-0 flex flex-col px-6 pt-5 pb-6">
+          <section class="surface surface-pad flex-1 min-h-0 flex flex-col">
+            <!-- 工具栏第一行：画笔参数设置 -->
+            <div class="mask-toolbar flex flex-wrap items-center gap-x-5 gap-y-3">
+              <div class="flex items-center gap-2">
+                <label class="text-xs font-semibold text-slate-500">画笔形状</label>
+                <select v-model="brushConfig.shape" class="control">
+                  <option value="circle">圆形</option>
+                  <option value="square">方形</option>
+                </select>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <label class="text-xs font-semibold text-slate-500">粗细</label>
+                <input
+                  type="range"
+                  v-model.number="brushConfig.size"
+                  min="50"
+                  max="400"
+                  class="mask-range w-28"
+                />
+                <span class="text-xs font-medium text-slate-500 w-10 text-right">{{
+                  brushConfig.size
+                }}</span>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <label class="text-xs font-semibold text-slate-500">透明度</label>
+                <input
+                  type="range"
+                  v-model.number="brushConfig.opacity"
+                  min="0.1"
+                  max="1"
+                  step="0.05"
+                  class="mask-range w-28"
+                />
+                <span class="text-xs font-medium text-slate-500 w-12 text-right"
+                  >{{ Math.round(brushConfig.opacity * 100) }}%</span
+                >
+              </div>
+
+              <div class="flex items-center gap-2">
+                <label class="text-xs font-semibold text-slate-500">颜色</label>
+                <input
+                  type="color"
+                  v-model="brushConfig.color"
+                  class="mask-color"
+                />
+              </div>
+            </div>
+
+            <!-- 工具栏第二行：操作按钮与缩放控件 -->
+            <div
+              class="mask-toolbar mt-3 flex flex-wrap items-center justify-end gap-2"
+            >
+              <BaseButton
+                type="button"
+                @click="clearMask"
+                variant="secondary"
+                size="sm"
+              >
+                <AppIcon name="eraser" :size="15" />清除遮罩
+              </BaseButton>
+
+              <div
+                class="relative"
+                :title="canUndo ? '撤销 (Ctrl+Z)' : '没有可撤销的操作'"
+              >
+                <BaseButton
+                  type="button"
+                  @click="undo"
+                  :disabled="!canUndo"
+                  :variant="canUndo ? 'secondary' : 'ghost'"
+                  size="sm"
+                  class="btn-icon"
+                  aria-label="撤销"
+                >
+                  <AppIcon name="refresh" :size="15" />
+                </BaseButton>
+              </div>
+
+              <span class="badge badge-neutral"
+                >缩放 {{ Math.round(scale * 100) }}%</span
+              >
+              <BaseButton
+                type="button"
+                @click="zoomOut"
+                title="缩小"
+                aria-label="缩小"
+                variant="secondary"
+                size="sm"
+                class="btn-icon"
+              >
+                −
+              </BaseButton>
+              <BaseButton
+                type="button"
+                @click="zoomIn"
+                title="放大"
+                aria-label="放大"
+                variant="secondary"
+                size="sm"
+                class="btn-icon"
+              >
+                +
+              </BaseButton>
+              <BaseButton
+                type="button"
+                @click="resetImageSize"
+                title="还原图片大小"
+                variant="secondary"
+                size="sm"
+                class="whitespace-nowrap"
+              >
+                <AppIcon name="scan" :size="15" />还原图片大小
+              </BaseButton>
+            </div>
+
+            <div
+              class="mask-stage mt-4 flex-1 min-h-0 overflow-auto p-4 flex items-center justify-center relative"
+            >
+              <canvas
+                ref="canvasRef"
+                :class="[
+                  'cursor-none rounded-lg bg-white shadow-md ring-1 ring-slate-900/5',
+                  isFlashing ? 'canvas-flash' : '',
+                ]"
+                :style="{
+                  transform: `translate(${offsetX}px, ${offsetY}px) scale(${scale})`,
+                  transformOrigin: '0 0',
+                  maxWidth: '100%',
+                  maxHeight: '100%',
+                }"
+                @mousedown="startDraw"
+                @mousemove="onCanvasMouseMove"
+                @mouseup="endDraw"
+                @mouseleave="onCanvasMouseLeave"
+                @wheel="onWheel"
+              ></canvas>
+              <!-- 画笔指示器：跟随鼠标预览画笔形状/大小/颜色/透明度 -->
+              <div :style="brushIndicatorStyle" v-show="showBrushIndicator"></div>
+            </div>
+          </section>
+        </div>
+
+        <div
+          class="px-6 py-4 border-t border-slate-100 flex justify-end gap-3"
+        >
+          <BaseButton
+            type="button"
+            @click="closeMaskModal"
+            :disabled="isUploadingMask"
+            variant="secondary"
+            size="md"
+          >
+            取消
+          </BaseButton>
+          <BaseButton
+            type="button"
+            @click="saveMask"
+            :disabled="isUploadingMask"
+            variant="primary"
+            size="md"
+          >
+            <AppIcon
               v-if="isUploadingMask"
-              class="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"
-            ></span>
+              name="loader"
+              :size="16"
+              class="animate-spin"
+            />
+            <AppIcon v-else name="save" :size="16" />
             {{ isUploadingMask ? "上传中..." : "保存" }}
-          </button>
+          </BaseButton>
         </div>
       </div>
     </div>
@@ -1017,5 +1096,62 @@ async function startEdit() {
 }
 .canvas-flash {
   animation: canvas-flash-anim 300ms ease-out;
+}
+
+/* 方形图标按钮：复用 .btn .btn-sm 的高度与圆角 */
+.btn-icon {
+  width: 34px;
+  padding: 0;
+  font-size: 16px;
+  line-height: 1;
+}
+
+/* 遮罩工具条内的控件压缩为紧凑尺寸 */
+.mask-toolbar .control {
+  width: auto;
+  height: 34px;
+  padding: 0 32px 0 12px;
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: var(--r-sm);
+}
+
+/* 滑块：品牌色轨道与滑块头 */
+.mask-range {
+  height: 34px;
+  background: transparent;
+  accent-color: var(--brand-600);
+  cursor: pointer;
+}
+
+/* 颜色选择器 */
+.mask-color {
+  width: 34px;
+  height: 34px;
+  padding: 3px;
+  background: #fff;
+  border: 1px solid var(--ink-200);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.mask-color:hover {
+  border-color: var(--ink-300);
+}
+
+.mask-color:focus {
+  border-color: var(--brand-500);
+  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.14);
+  outline: none;
+}
+
+/* 画布舞台：棋盘格底纹 + 柔和内描边 */
+.mask-stage {
+  border-radius: var(--r-lg);
+  background-color: var(--ink-100);
+  background-image: radial-gradient(rgba(15, 23, 42, 0.07) 1px, transparent 1px);
+  background-size: 16px 16px;
+  box-shadow: inset 0 0 0 1px rgba(226, 232, 240, 0.9);
 }
 </style>

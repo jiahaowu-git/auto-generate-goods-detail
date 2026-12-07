@@ -668,7 +668,9 @@ img[src^="data:image/svg+xml"] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * {
+  /* 加载指示器（.animate-spin）承载"任务进行中"的信息，不能停，
+     否则用户会误以为页面卡死；其余装饰性动效统一降级 */
+  *:not(.animate-spin) {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }

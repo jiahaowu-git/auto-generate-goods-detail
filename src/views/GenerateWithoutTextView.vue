@@ -7,9 +7,9 @@ import { checkQueueAvailability } from "../services/queue";
 import { useAlertModal } from "../composables/useAlertModal";
 import LoadingOverlay from "../components/LoadingOverlay.vue";
 import ConfirmModal from "../components/ConfirmModal.vue";
-import AppNav from "../components/AppNav.vue";
 import AppIcon from "../components/ui/AppIcon.vue";
 import BaseButton from "../components/ui/BaseButton.vue";
+import BaseIconButton from "../components/ui/BaseIconButton.vue";
 import { handleImageError } from "../components/ui/imgFallback";
 import { useHistoryStore } from "../stores/settings";
 
@@ -273,7 +273,6 @@ function handleCloseQueueWarning() {
 
 <template>
   <div>
-    <AppNav />
 
     <main class="page">
       <div class="page-head">
@@ -292,7 +291,7 @@ function handleCloseQueueWarning() {
         v-if="!hasApiKey || !hasGoodsDetailWithoutTextWorkflowId"
         class="notice notice-warn mb-6"
       >
-        <AppIcon name="alert-triangle" :size="18" class="mt-0.5" />
+        <AppIcon name="alert-triangle" :size="18" />
         <p>
           请先在
           <router-link
@@ -373,14 +372,13 @@ function handleCloseQueueWarning() {
               >
                 节点 {{ IMAGE_NODE_IDS[index] }} · 第 {{ index + 1 }} 张
               </span>
-              <button
-                type="button"
+              <BaseIconButton
+                class="absolute top-2 right-2"
+                variant="danger"
+                size="sm"
+                label="移除图片"
                 @click="removeImage(index)"
-                aria-label="移除图片"
-                class="absolute top-2 right-2 grid place-items-center w-6 h-6 rounded-full bg-red-500/90 text-white hover:bg-red-600 transition-colors"
-              >
-                <AppIcon name="x" :size="14" />
-              </button>
+              />
             </div>
           </div>
 

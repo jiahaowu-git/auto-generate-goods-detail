@@ -12,9 +12,9 @@ import { checkQueueAvailability } from "../services/queue";
 import { useAlertModal } from "../composables/useAlertModal";
 import LoadingOverlay from "../components/LoadingOverlay.vue";
 import ConfirmModal from "../components/ConfirmModal.vue";
-import AppNav from "../components/AppNav.vue";
 import AppIcon from "../components/ui/AppIcon.vue";
 import BaseButton from "../components/ui/BaseButton.vue";
+import BaseIconButton from "../components/ui/BaseIconButton.vue";
 
 const settingsStore = useSettingsStore();
 const historyStore = useHistoryStore();
@@ -653,7 +653,6 @@ async function startEdit() {
 
 <template>
   <div>
-    <AppNav />
 
     <main class="page">
       <div class="max-w-3xl mx-auto">
@@ -673,7 +672,7 @@ async function startEdit() {
           v-if="!hasApiKey || !hasWorkflowId"
           class="notice notice-warn mb-6"
         >
-          <AppIcon name="alert-triangle" :size="18" class="mt-0.5" />
+          <AppIcon name="alert-triangle" :size="18" />
           <p>
             请先在
             <router-link
@@ -724,14 +723,13 @@ async function startEdit() {
                   :src="imageUrl"
                   class="max-w-md max-h-64 object-contain rounded-xl border border-slate-200 bg-slate-50 shadow-sm"
                 />
-                <button
-                  type="button"
+                <BaseIconButton
+                  class="absolute -top-2 -right-2"
+                  variant="danger"
+                  size="md"
+                  label="移除图片"
                   @click="removeImage"
-                  aria-label="移除图片"
-                  class="absolute -top-2 -right-2 grid place-items-center w-7 h-7 rounded-full bg-red-500 text-white shadow-md hover:bg-red-600 transition-colors"
-                >
-                  <AppIcon name="x" :size="14" />
-                </button>
+                />
                 <BaseButton
                   type="button"
                   @click="openMaskEditor"

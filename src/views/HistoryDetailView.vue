@@ -4,7 +4,6 @@ import { useRoute, useRouter } from "vue-router";
 import { useSettingsStore, useHistoryStore } from "../stores/settings";
 import { queryTaskStatus, queryTaskResult } from "../services/runninghub";
 import { useAlertModal } from "../composables/useAlertModal";
-import AppNav from "../components/AppNav.vue";
 import AppIcon from "../components/ui/AppIcon.vue";
 import BaseButton from "../components/ui/BaseButton.vue";
 import { handleImageError } from "../components/ui/imgFallback";
@@ -540,7 +539,6 @@ async function tryRecoverPartialResults(taskResult) {
 
 <template>
   <div>
-    <AppNav history-match="includes" />
 
     <main class="page">
       <!-- 页头 -->
@@ -629,28 +627,28 @@ async function tryRecoverPartialResults(taskResult) {
             v-if="currentStatus === 'QUEUED' || currentStatus === 'RUNNING'"
             name="loader"
             :size="18"
-            class="animate-spin mt-0.5"
+            class="animate-spin"
           />
           <AppIcon
             v-else-if="currentStatus === 'SUCCESS'"
             name="check-circle"
             :size="18"
-            class="mt-0.5"
+           
           />
           <AppIcon
             v-else-if="currentStatus === 'FAILED'"
             name="x"
             :size="18"
-            class="mt-0.5"
+           
           />
-          <AppIcon v-else name="clock" :size="18" class="mt-0.5" />
+          <AppIcon v-else name="clock" :size="18" />
           <p class="font-medium">{{ statusMessage }}</p>
         </div>
 
         <!-- 失败详情 -->
         <div
           v-if="errorMessage && currentStatus === 'FAILED'"
-          class="notice notice-danger mb-6"
+          class="notice notice-danger notice-top mb-6"
         >
           <AppIcon name="alert-circle" :size="20" class="mt-0.5" />
           <div>

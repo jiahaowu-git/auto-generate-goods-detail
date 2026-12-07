@@ -1,4 +1,5 @@
 <script setup>
+import { ref, watch, onMounted, onBeforeUnmount, nextTick } from "vue";
 import { useRoute } from "vue-router";
 import AppLogo from "./ui/AppLogo.vue";
 import AppIcon from "./ui/AppIcon.vue";
@@ -40,6 +41,46 @@ function isActive(to) {
   }
   return route.path === to;
 }
+
+/* ---------------- 滑动指示器（纯展示） ----------------
+   测量当前激活链接的位置，驱动一个绝对定位的胶囊在菜单项之间平滑滑动。 */
+const navRef = ref(null);
+const indicator = ref({ left: 0, top: 0, width: 0, height: 0, ready: false });
+
+function updateIndicator() {
+  const nav = navRef.value;
+  if (!nav) return;
+  const activeEl = nav.querySelector(".nav-link-active");
+  if (!activeEl) {
+    indicator.value = { ...indicator.value, ready: false };
+    return;
+  }
+  indicator.value = {
+    left: activeEl.offsetLeft,
+    top: activeEl.offsetTop,
+    width: activeEl.offsetWidth,
+    height: activeEl.offsetHeight,
+    ready: true,
+  };
+}
+
+onMounted(() => {
+  nextTick(updateIndicator);
+  window.addEventListener("resize", updateIndicator);
+  // 字体加载完成后尺寸会变化，需要重新测量一次
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(updateIndicator);
+  }
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener("resize", updateIndicator);
+});
+
+watch(
+  () => route.fullPath,
+  () => nextTick(updateIndicator),
+);
 </script>
 
 <template>
@@ -53,7 +94,16 @@ function isActive(to) {
         </span>
       </router-link>
 
-      <nav class="nav-links">
+      <nav ref="navRef" class="nav-links">
+        <span
+          class="nav-indicator"
+          :style="{
+            transform: `translate(${indicator.left}px, ${indicator.top}px)`,
+            width: `${indicator.width}px`,
+            height: `${indicator.height}px`,
+            opacity: indicator.ready ? 1 : 0,
+          }"
+        />
         <router-link
           v-for="link in links"
           :key="link.to"
@@ -120,6 +170,7 @@ function isActive(to) {
 }
 
 .nav-links {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 4px;
@@ -131,7 +182,26 @@ function isActive(to) {
   flex-wrap: wrap;
 }
 
+/* 滑动指示器：在菜单项之间平滑移动的渐变胶囊 */
+.nav-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  box-shadow: 0 6px 14px -6px rgba(79, 70, 229, 0.65);
+  pointer-events: none;
+  transition:
+    transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease;
+}
+
 .nav-link {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -143,9 +213,9 @@ function isActive(to) {
   text-decoration: none;
   white-space: nowrap;
   transition:
-    color 0.18s ease,
-    background-color 0.18s ease,
-    box-shadow 0.18s ease;
+    color 0.28s ease,
+    background-color 0.2s ease,
+    transform 0.2s ease;
 }
 
 .nav-link:hover {
@@ -153,11 +223,14 @@ function isActive(to) {
   background: rgba(255, 255, 255, 0.85);
 }
 
+.nav-link:active {
+  transform: scale(0.97);
+}
+
 .nav-link-active,
 .nav-link-active:hover {
   color: #fff;
-  background: linear-gradient(135deg, #4f46e5, #7c3aed);
-  box-shadow: 0 6px 14px -6px rgba(79, 70, 229, 0.65);
+  background: transparent;
 }
 
 @media (max-width: 900px) {
@@ -166,6 +239,10 @@ function isActive(to) {
     width: 100%;
     border-radius: 16px;
     justify-content: flex-start;
+  }
+
+  .nav-indicator {
+    border-radius: 12px;
   }
 
   .brand-text small {

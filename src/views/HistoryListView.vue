@@ -3,9 +3,9 @@ import { ref, computed, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { useHistoryStore } from "../stores/settings";
 import ConfirmModal from "../components/ConfirmModal.vue";
-import AppNav from "../components/AppNav.vue";
 import AppIcon from "../components/ui/AppIcon.vue";
 import BaseButton from "../components/ui/BaseButton.vue";
+import BaseIconButton from "../components/ui/BaseIconButton.vue";
 import { handleImageError } from "../components/ui/imgFallback";
 
 const historyStore = useHistoryStore();
@@ -193,7 +193,6 @@ const taskTypeDistribution = computed(() => {
 
 <template>
   <div>
-    <AppNav />
 
     <main class="page">
       <div class="page-head">
@@ -317,14 +316,12 @@ const taskTypeDistribution = computed(() => {
                 {{ getStatusText(item.status) }}
               </span>
             </div>
-            <button
-              type="button"
+            <BaseIconButton
+              variant="ghost"
+              size="md"
+              label="删除这条记录"
               @click="deleteItem(item.id, $event)"
-              aria-label="删除这条记录"
-              class="grid place-items-center w-7 h-7 rounded-full text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors"
-            >
-              <AppIcon name="x" :size="15" />
-            </button>
+            />
           </div>
 
           <template v-if="item.taskType === 'image-edit'">

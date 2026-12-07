@@ -6,7 +6,6 @@ import BaseButton from "../components/ui/BaseButton.vue";
 import BaseInput from "../components/ui/BaseInput.vue";
 import BaseRadio from "../components/ui/BaseRadio.vue";
 import ConfirmModal from "../components/ConfirmModal.vue";
-import AppNav from "../components/AppNav.vue";
 import AppIcon from "../components/ui/AppIcon.vue";
 import packageJson from "../../package.json";
 
@@ -88,7 +87,6 @@ watch(rhId, (newValue, oldValue) => {
 
 <template>
   <div>
-    <AppNav />
 
     <main class="page-narrow">
       <div class="page-head">

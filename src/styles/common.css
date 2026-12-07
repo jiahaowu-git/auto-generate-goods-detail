@@ -259,11 +259,33 @@ body {
 /* ---------------- 提示条 ---------------- */
 .notice {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 12px;
   padding: 14px 16px;
   border-radius: var(--r-lg);
   font-size: 14px;
+  line-height: 1.6;
+}
+
+/* 多行内容（标题 + 正文）时图标与首行对齐 */
+.notice-top {
+  align-items: flex-start;
+}
+
+/* 提示条内的文本元素去掉浏览器默认外边距，保证与图标垂直居中对齐 */
+.notice p,
+.notice h3,
+.notice h4 {
+  margin: 0;
+}
+
+.notice > svg {
+  margin-top: 0;
+}
+
+/* 多行提示条：图标与标题首行做光学对齐 */
+.notice-top > svg {
+  margin-top: 3px;
 }
 
 .notice-warn {

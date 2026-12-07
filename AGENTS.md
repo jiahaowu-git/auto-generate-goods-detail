@@ -45,7 +45,7 @@
 6. **统一提示**：业务代码 **禁止** 使用浏览器原生 `alert` / `confirm`，必须使用：
    - `ConfirmModal`（确认 / 询问）
    - `useAlertModal` composable（信息提示）
-7. **顶部导航栏**：所有页面统一引用 `<AppNav />`（`src/components/AppNav.vue`），**禁止**在 view 中复制导航栏代码。子路由（如 `/history/:taskId`）需传 `history-match="includes"` 让"历史记录"保持高亮。
+7. **顶部导航栏**：`<AppNav />`（`src/components/AppNav.vue`）由 `src/App.vue` **全局渲染一次**，view 中**禁止**再引入或复制导航栏代码。`App.vue` 会根据 `route.path` 自动传 `history-match`（`/history/:taskId` 等子路由自动用 `includes` 保持"历史记录"高亮）。导航常驻不随路由重建，因此菜单高亮指示器能在页面切换时平滑滑动。
 8. **基础 UI 组件**：统一使用 `src/components/ui/` 下的 `BaseButton` / `BaseInput` / `BaseRadio` / `BaseCard` 等。**禁止**在 view 中散写 `<button>` / `<input class="...">` / 自制 radio，已有的旧实现应渐进迁移。
 9. **API 基址**：所有 HTTP 请求必须通过 `useSettingsStore().getCurrentBaseUrl()` 获取当前 base_url，**禁止**在 service 中定义 `const BASE_URL = ...` 常量，确保切换站点后所有调用立即跟随。
 10. **历史详情失败恢复**：当主任务 `FAILED` 但 `taskUsageList` 中存在 `SUCCESS` 的子任务时，详情页会自动遍历子任务尝试恢复部分结果图。三条入口（`onMounted` / 轮询中状态变更 / 轮询中 API 抛出 `apiCode` 业务错误）均需覆盖恢复逻辑。

@@ -631,6 +631,22 @@ select.control {
   box-shadow: none;
 }
 
+/* 拖拽悬停态：文件拖到上传区上方时高亮 */
+.dropzone-dragging,
+.dropzone-dragging:hover {
+  border-color: var(--brand-600);
+  border-style: solid;
+  background: linear-gradient(
+    180deg,
+    rgba(224, 231, 255, 0.96),
+    rgba(199, 210, 254, 0.78)
+  );
+  box-shadow:
+    0 0 0 4px rgba(99, 102, 241, 0.18),
+    0 18px 36px -18px rgba(79, 70, 229, 0.75);
+  transform: scale(1.01);
+}
+
 .dropzone-icon {
   display: grid;
   place-items: center;

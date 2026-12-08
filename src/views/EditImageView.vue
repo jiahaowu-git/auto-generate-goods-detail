@@ -10,6 +10,7 @@ import {
 } from "../services/runninghub";
 import { checkQueueAvailability } from "../services/queue";
 import { useAlertModal } from "../composables/useAlertModal";
+import { useFileDrop } from "../composables/useFileDrop";
 import RegenerateNotice from "../components/RegenerateNotice.vue";
 import {
   consumeRegenerateDraft,
@@ -91,19 +92,16 @@ const canStartEdit = computed(() => {
   );
 });
 
-async function handleFileSelect(event) {
+async function handleFiles(files) {
   if (!hasApiKey.value) {
     showAlert("无法上传", "请先在设置页面配置 API Key。");
-    event.target.value = "";
     return;
   }
 
-  const files = Array.from(event.target.files);
   if (files.length === 0) return;
 
   if (files.length > 1) {
     showAlert("超出限制", "单图编辑只能上传一张图片。");
-    event.target.value = "";
     return;
   }
 
@@ -121,9 +119,7 @@ async function handleFileSelect(event) {
     showUploadDialog.value = false;
     showAlert("上传失败", `上传失败：${error.message}`);
     imageFile.value = null;
-    event.target.value = "";
   } finally {
-    event.target.value = "";
   }
 }
 
@@ -673,6 +669,22 @@ onMounted(() => {
   restoreMessage.value =
     "已从历史记录恢复上次输入（原图 + 修改内容），可修改后重新生成";
 });
+/* ---------------- 上传：选择文件与拖拽共用同一套逻辑 ---------------- */
+
+function handleFileSelect(event) {
+  const files = Array.from(event.target.files || []);
+  // 清空以便重复选择同一个文件时仍能触发 change
+  event.target.value = "";
+  handleFiles(files);
+}
+
+const {
+  isDragging,
+  handleDragEnter,
+  handleDragOver,
+  handleDragLeave,
+  handleDrop,
+} = useFileDrop(handleFiles, (message) => showAlert("无法上传", message));
 </script>
 
 <template>
@@ -723,7 +735,15 @@ onMounted(() => {
                 <span class="text-red-500">*</span>
               </label>
 
-              <div v-if="!imageUrl" class="dropzone">
+              <div
+                v-if="!imageUrl"
+                class="dropzone"
+                :class="{ 'dropzone-dragging': isDragging }"
+                @dragenter.prevent="handleDragEnter"
+                @dragover.prevent="handleDragOver"
+                @dragleave.prevent="handleDragLeave"
+                @drop.prevent="handleDrop"
+              >
                 <input
                   type="file"
                   accept="image/*"
@@ -742,7 +762,7 @@ onMounted(() => {
                     >点击上传图片</span
                   >
                   <span class="dropzone-hint"
-                    >支持 JPG、PNG 格式，仅支持一张</span
+                    >支持 JPG、PNG 格式，仅支持一张，可点击选择或直接拖拽</span
                   >
                 </label>
               </div>

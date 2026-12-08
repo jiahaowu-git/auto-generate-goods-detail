@@ -20,6 +20,7 @@
 - 🎨 **六种生成模式**：详情页生成 / 无文字详情页 / 单图生成 / 单图编辑（带遮罩编辑器）/ 多图编辑 / 移除背景
 - 🖌️ **遮罩编辑器**：圆形/方形画笔、透明度/颜色/大小可调、支持撤销（Ctrl+Z）
 - 📦 **批量管理**：最多 6 张图片、详情页字段齐全（品牌、人群、主题、风格等）
+- 🖱️ **拖拽上传**：所有上传区都支持点击选择或直接把图片拖进来，拖入时上传区高亮；拖到上传区外不会导致浏览器打开该文件
 - 📥 **一键下载**：将生成结果打包为 ZIP 下载
 - 📋 **历史记录**：所有任务自动保存，可查看状态、重新进入详情、删除/清空、按 taskType 分类显示；列表每页 9 条并提供分页导航，顶部统计卡片与任务类型分布条基于全部记录
 - 🔁 **再次生成**：历史详情页点「再次生成」会跳到对应生成页，并**自动回填该任务的全部原始输入**（提示词 / 修改内容 / 产品信息 / 比例 / 数量 / 已上传图片），改完即可重新提交
@@ -241,6 +242,7 @@ auto-generate-goods-detail/
 - **再次生成回填**：历史详情页 `regenerate()` 先用 `setRegenerateDraft()` 把原始输入（表单字段 + `imageUrls`）写进 `src/composables/useRegenerateDraft.js` 的模块级草稿，再 `router.push` 到对应生成页；生成页 `onMounted` 用 `consumeRegenerateDraft(taskType)` 取出并回填（取出即清空，二次进入不会重复回填）。图片用 `createPlaceholderFiles()` 生成占位 File 以满足"已上传"校验与计数，提交时仍使用 `imageUrls`。**跨路由传数据不要拼 query**（图片 URL 很长易被截断）
 - **圆形图标按钮**：删除图片 / 删除记录等场景统一用 `<BaseIconButton variant="danger|ghost|solid" size="sm|md" label="..." />`，**禁止**在 view 中散写圆形图标按钮
 - **图片兜底**：渲染外部图片（历史记录的上传图 / 结果图）时统一加 `@error="handleImageError"`（见 `src/components/ui/imgFallback.js`），避免链接失效出现破图图标
+- **拖拽上传**：上传区统一用 `src/composables/useFileDrop.js`（`isDragging` + 4 个拖拽处理函数），上传逻辑收敛到各页的 `handleFiles(files)`，`input` 的 `change` 与拖拽 `drop` 共用同一入口；只接受 `image/*` 文件，非图片走 `onReject` 提示。`App.vue` 已在 `window` 上阻止默认的 `dragover` / `drop`，避免文件拖到上传区外时浏览器直接打开文件。新增上传区时记得接入
 - API 基址：所有 HTTP 请求必须通过 `useSettingsStore().getCurrentBaseUrl()` 获取当前 base_url，**禁止**在 service 文件中再定义 `const BASE_URL = ...` 常量。这样用户切换站点后所有调用立即跟随
 - **历史详情失败恢复**：当主任务 `status === "FAILED"` 但 `taskUsageList` 中存在 `SUCCESS` 的子任务时，详情页会自动遍历子任务尝试恢复部分结果图（不替换 FAILED 状态，仅追加图片）。三条 FAILED 入口路径（`onMounted` 进入详情页 / 轮询中状态变更 / 轮询中 API 抛出 `apiCode` 业务错误）均已覆盖恢复逻辑
 

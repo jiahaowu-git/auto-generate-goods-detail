@@ -5,6 +5,7 @@ import { useSettingsStore } from "../stores/settings";
 import { uploadFile, submitTask } from "../services/runninghub";
 import { checkQueueAvailability } from "../services/queue";
 import { useAlertModal } from "../composables/useAlertModal";
+import { useFileDrop } from "../composables/useFileDrop";
 import RegenerateNotice from "../components/RegenerateNotice.vue";
 import {
   consumeRegenerateDraft,
@@ -142,19 +143,16 @@ const imageRatioOptions = [
   { label: "2:3", value: "2:3" },
 ];
 
-async function handleFileSelect(event) {
+async function handleFiles(files) {
   if (!hasApiKey.value) {
     showAlert("无法上传", "请先在设置页面配置 API Key。");
-    event.target.value = "";
     return;
   }
 
-  const files = Array.from(event.target.files);
   if (files.length === 0) return;
 
   if (imageFiles.value.length + files.length > 6) {
     showAlert("超出限制", "最多只能上传 6 张图片。");
-    event.target.value = "";
     return;
   }
 
@@ -171,13 +169,11 @@ async function handleFileSelect(event) {
     loadingMessage.value = "图片上传完成！";
   } catch (error) {
     showAlert("上传失败", `上传失败：${error.message}`);
-    event.target.value = "";
   } finally {
     setTimeout(() => {
       isGlobalLoading.value = false;
       loadingMessage.value = "";
     }, 500);
-    event.target.value = "";
   }
 }
 
@@ -294,6 +290,22 @@ onMounted(() => {
 
   restoreMessage.value = `已从历史记录恢复上次输入（${urls.length} 张产品图），可修改后重新生成`;
 });
+/* ---------------- 上传：选择文件与拖拽共用同一套逻辑 ---------------- */
+
+function handleFileSelect(event) {
+  const files = Array.from(event.target.files || []);
+  // 清空以便重复选择同一个文件时仍能触发 change
+  event.target.value = "";
+  handleFiles(files);
+}
+
+const {
+  isDragging,
+  handleDragEnter,
+  handleDragOver,
+  handleDragLeave,
+  handleDrop,
+} = useFileDrop(handleFiles, (message) => showAlert("无法上传", message));
 </script>
 
 <template>
@@ -357,7 +369,15 @@ onMounted(() => {
           </div>
 
           <div
-            :class="['dropzone', imageFiles.length >= 6 ? 'dropzone-disabled' : '']"
+            :class="[
+              'dropzone',
+              isDragging ? 'dropzone-dragging' : '',
+              imageFiles.length >= 6 ? 'dropzone-disabled' : '',
+            ]"
+            @dragenter.prevent="handleDragEnter"
+            @dragover.prevent="handleDragOver"
+            @dragleave.prevent="handleDragLeave"
+            @drop.prevent="handleDrop"
           >
             <input
               type="file"
@@ -378,7 +398,7 @@ onMounted(() => {
                 >点击上传图片</span
               >
               <span class="dropzone-hint">
-                支持 JPG、PNG 格式，最多 6 张
+                支持 JPG、PNG 格式，最多 6 张，可点击选择或直接拖拽
               </span>
             </label>
           </div>

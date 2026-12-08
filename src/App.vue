@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from "vue";
+import { computed, onMounted, onBeforeUnmount } from "vue";
 import { useRoute } from "vue-router";
 import AppNav from "./components/AppNav.vue";
 import SceneBackground from "./components/ui/SceneBackground.vue";
@@ -17,6 +17,21 @@ const route = useRoute();
 const historyMatch = computed(() =>
   route.path.includes("/history") ? "includes" : "exact",
 );
+
+// 阻止把文件拖到上传区之外时浏览器直接打开该文件（会导致页面被替换）
+function preventFileDrop(event) {
+  event.preventDefault();
+}
+
+onMounted(() => {
+  window.addEventListener("dragover", preventFileDrop);
+  window.addEventListener("drop", preventFileDrop);
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener("dragover", preventFileDrop);
+  window.removeEventListener("drop", preventFileDrop);
+});
 </script>
 
 <template>

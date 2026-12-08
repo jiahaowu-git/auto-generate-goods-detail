@@ -22,8 +22,8 @@
 │   └── STORAGE.md               # 客户端存储方案
 ├── public/                      # 静态资源
 ├── src/
-│   ├── components/              # 通用组件（AppNav / ConfirmModal / LoadingOverlay + ui/ 基础组件）
-│   ├── composables/             # useAlertModal 等
+│   ├── components/              # 通用组件（AppNav / ConfirmModal / RegenerateNotice / LoadingOverlay + ui/ 基础组件）
+│   ├── composables/             # useAlertModal / useRegenerateDraft / useFileDrop
 │   ├── router/                  # 路由表
 │   ├── services/                # db / queue / runninghub 客户端
 │   ├── stores/                  # Pinia stores

@@ -88,12 +88,15 @@ auto-generate-goods-detail/
 ├── public/                     # 静态资源（favicon、logo）
 ├── src/
 │   ├── components/             # 通用组件
-│   │   ├── ui/                 # 基础 UI 组件（BaseButton / BaseInput / BaseRadio / BaseCard / BaseIconButton / AppIcon / AppLogo / SceneBackground / imgFallback）
+│   │   ├── ui/                 # 基础 UI 组件（BaseButton / BaseInput / BaseSelect / BaseTextarea / BaseRadio / BaseCard / BaseModal / BaseIconButton / LoadingSpinner / AppIcon / AppLogo / SceneBackground / imgFallback）
 │   │   ├── AppNav.vue          # 顶部导航栏公共组件（吸顶 + 路由高亮）
 │   │   ├── ConfirmModal.vue    # 通用确认/提示弹窗
+│   │   ├── RegenerateNotice.vue # 「再次生成」回填提示条
 │   │   └── LoadingOverlay.vue  # 全局加载遮罩
 │   ├── composables/
-│   │   └── useAlertModal.js    # 提示弹窗状态 composable
+│   │   ├── useAlertModal.js     # 提示弹窗状态 composable
+│   │   ├── useRegenerateDraft.js # 「再次生成」跨路由草稿容器
+│   │   └── useFileDrop.js       # 拖拽上传通用逻辑
 │   ├── router/
 │   │   └── index.js            # 路由表
 │   ├── services/
@@ -270,6 +273,7 @@ A: 历史列表页右上角"清空全部"按钮，或在浏览器 DevTools → A
 - **图标体系**：新增 `AppIcon`（内联 SVG，离线可用）与 `AppLogo`，替换 `@iconify/vue` 并**移除该依赖**；圆形图标按钮统一封装为 `BaseIconButton`
 - **历史记录分页**：每页 9 条，含首页 / 上一页 / 页码窗口 / 下一页 / 末页；统计卡片与任务类型分布始终基于全部记录
 - **再次生成回填**：历史详情页「再次生成」跳转到对应生成页并自动回填全部原始输入（提示词 / 修改内容 / 产品信息 / 比例 / 数量 / 已上传图片）
+- **拖拽上传**：6 个上传区均支持点击选择或直接拖入图片，拖入时上传区高亮；只接受图片文件，拖到上传区外不会导致浏览器打开该文件
 - **细节修复**：提示条图标与文字垂直对齐、加载图标旋转动效、历史图片链接失效时的占位兜底
 
 ## 作者与许可
